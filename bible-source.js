@@ -1,4 +1,4 @@
-const sourceUrl = new URL('./biblia-matos-soares-completa.json', import.meta.url);
+const sourceUrl = './biblia-matos-soares-completa.json';
 const translation = 'Bíblia Sagrada — Pe. Manuel de Matos Soares';
 const fold = value => value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const words = value => fold(value).match(/[a-z0-9]+/g) ?? [];
@@ -57,10 +57,13 @@ export function createBibleSource(data, expectedBooks=73) {
    const terms=[...new Set(tokens.filter(w=>!ignoredWords.has(w)))];
    if(!terms.length) return [];
    const phrase=' '+tokens.join(' ')+' ';
+   const exact=index.filter(row=>row.normalized.includes(phrase));
+   if(exact.length) return exact.slice(0,12).map(row=>passage(row.book,row.chapter,row.number,row.number));
+   const requiredMatches=terms.length===1?1:terms.length===2?2:Math.ceil(terms.length*.75);
    return index.map(row=>{
     const matches=terms.filter(w=>row.normalized.includes(' '+w+' ')).length;
-    return {row,score:row.normalized.includes(phrase)?100+matches:matches>=Math.ceil(terms.length*.65)?matches:0};
-   }).filter(hit=>hit.score>0).sort((a,b)=>b.score-a.score).slice(0,12).map(({row})=>passage(row.book,row.chapter,row.number,row.number));
+    return {row,matches};
+   }).filter(hit=>hit.matches>=requiredMatches).sort((a,b)=>b.matches-a.matches).slice(0,12).map(({row})=>passage(row.book,row.chapter,row.number,row.number));
   },
   getPassage(id) {
    const match=id.match(/^matos:([A-Z0-9]{3}):(\d+):(\d+):(\d+)$/);
