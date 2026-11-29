@@ -25,6 +25,10 @@ async function result(request) {
 }
 export const listThemes = () => result(client.from('themes').select('id,name,saved(id,passage_id,reference,note)').order('created_at'));
 export const profile = user => result(client.from('profiles').upsert({id:user.id,name:user.user_metadata.full_name??null,email:user.email??null,photo:user.user_metadata.avatar_url??null}));
+export async function getRole(userId) {
+ const row=await result(client.from('user_roles').select('role').eq('user_id',userId).maybeSingle());
+ return row?.role??'user';
+}
 export const createTheme = (userId,name) => result(client.from('themes').insert({user_id:userId,name}).select('id').single());
 export const renameTheme = (id,name) => result(client.from('themes').update({name}).eq('id',id));
 export const deleteTheme = id => result(client.from('themes').delete().eq('id',id));
