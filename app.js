@@ -26,7 +26,7 @@ const suggestions = [
  {label:'Consolo no sofrimento',value:'consolo sofrimento'}
 ];
 
-let tab, query='', results=[], loadingSearch=false, searchVersion=0, searchError=false, passage=null, chapter=null, themeId=null, user=null, themes=[], accountError='', authLoading=account.configured;
+let tab, query='', results=[], loadingSearch=false, searchVersion=0, searchError=false, passage=null, chapter=null, themeId=null, user=null, userRole='user', themes=[], accountError='', authLoading=account.configured;
 let returnFromChapter=null, timer;
 function notify(text) { clearTimeout(timer); status.textContent=text; timer=setTimeout(()=>status.textContent='',4200); }
 function navigate(destination) {
@@ -72,7 +72,7 @@ function googleButton() {
  return button(authLoading?'Carregando…':'Continuar com Google','login','primary',authLoading?'disabled':'')+ (accountError?'<p class="error">'+esc(accountError)+'</p>':!account.configured?'<p class="muted">O login com Google aguarda configuração.</p>':'');
 }
 function profileScreen() {
- return '<h1>Perfil</h1>'+(user?'<section class="empty">'+(safePhoto(user.user_metadata.avatar_url)?'<img alt="" class="avatar" referrerpolicy="no-referrer" src="'+esc(user.user_metadata.avatar_url)+'">':'')+'<h2>'+esc(user.user_metadata.full_name||'Minha conta')+'</h2><p>'+esc(user.email)+'</p><p class="muted">Seus temas e anotações são privados.</p>'+button('Sair','logout','')+'</section>':'<p class="lede">Entre para guardar seus temas e anotações.</p>'+googleButton());
+ return '<h1>Perfil</h1>'+(user?'<section class="empty">'+(safePhoto(user.user_metadata.avatar_url)?'<img alt="" class="avatar" referrerpolicy="no-referrer" src="'+esc(user.user_metadata.avatar_url)+'">':'')+'<h2>'+esc(user.user_metadata.full_name||'Minha conta')+'</h2><p>'+esc(user.email)+'</p><p class="muted">'+(userRole==='admin'?'Administrador do site.':'Seus temas e anotações são privados.')+'</p>'+button('Sair','logout','')+'</section>':'<p class="lede">Entre para guardar seus temas e anotações.</p>'+googleButton());
 }
 function safePhoto(url) {
  try{return new URL(url).protocol==='https:';}catch{return false;}
@@ -185,7 +185,7 @@ async function act(b) {
    await account.login();
   }catch{b.disabled=false;b.textContent='Continuar com Google';notify('Falha ao iniciar o login. Tente novamente.');if(sheet.open)sheet.querySelector('.error').textContent='Falha ao iniciar o login. Tente novamente.';}
   break;
- case 'logout': await account.logout();user=null;themes=[];themeId=null;sessionStorage.removeItem('minha-biblia-retorno');render();notify('Você saiu da conta.');break;
+ case 'logout': await account.logout();user=null;userRole='user';themes=[];themeId=null;sessionStorage.removeItem('minha-biblia-retorno');render();notify('Você saiu da conta.');break;
  }
 }
 document.addEventListener('click',event=>{
@@ -205,7 +205,7 @@ async function boot() {
  const callbackError=new URLSearchParams(location.search).get('error')||new URLSearchParams(location.hash.slice(1)).get('error');
  try {
   user=await account.connect();
-  if(user){await account.profile(user);await refresh();}
+  if(user){await account.profile(user);try{userRole=await account.getRole(user.id);}catch{userRole='user';}await refresh();}
  }catch{accountError='Não foi possível conectar à conta. Tente novamente.';user=null;}
  authLoading=false;
  if(intent?.query) await runSearch(intent.query);
