@@ -1,4 +1,4 @@
-const sourceUrl = new URL('./data/biblia-matos-soares-completa.json', import.meta.url);
+const sourceUrl = new URL('./biblia-matos-soares-completa.json', import.meta.url);
 const translation = 'Bíblia Sagrada — Pe. Manuel de Matos Soares';
 const fold = value => value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const words = value => fold(value).match(/[a-z0-9]+/g) ?? [];
