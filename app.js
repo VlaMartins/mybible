@@ -48,10 +48,10 @@ function render() {
  main.querySelector('h1')?.setAttribute('tabindex','-1');
 }
 function searchScreen() {
- const form='<form id="search" class="searchform"><label for="query">O que você lembra?</label><div class="searchbox">'+icon('search')+'<input id="query" name="query" type="search" maxlength="280" placeholder="Palavras, referência ou tema" value="'+esc(query)+'" required></div><button class="primary wide">Buscar</button></form>';
- if (!query) return '<h1>Pesquisa</h1><p class="lede">Lembre da ideia. Encontre a referência.</p>'+form+'<div class="suggest"><p class="muted">Sugestões</p><div class="chips">'+suggestions.slice(0,3).map(item=>button(item.label,'suggest','', 'data-value="'+esc(item.value)+'"')).join('')+'</div>'+button('Ver mais sugestões','suggest-more','link')+'</div>';
+ const form='<form id="search" class="searchform"><label for="query">'+(query?'Refinar ou iniciar outra busca':'Palavras, tema ou referência')+'</label><div class="searchbox">'+icon('search')+'<input id="query" name="query" type="search" maxlength="280" placeholder="Ex.: a verdade vos libertará ou João 3,16" value="'+esc(query)+'" required>'+(query?button('×','clear-search','clear-search','aria-label="Limpar campo de busca" title="Limpar busca"'):'')+'</div><button class="primary wide">Buscar</button></form>';
+ if (!query) return '<h1>Encontre uma passagem</h1><p class="lede">Busque por palavras, referência, tema ou situação.</p>'+form+'<div class="suggest"><p class="muted">Sugestões</p><div class="chips">'+suggestions.slice(0,3).map(item=>button(item.label,'suggest','', 'data-value="'+esc(item.value)+'"')).join('')+'</div>'+button('Ver mais sugestões','suggest-more','link')+'</div>';
  const items=results.map(p=>'<article class="card"><h2>'+esc(reference(p))+'</h2>'+ (p.text&&p.translation?'<blockquote>'+esc(p.text)+'</blockquote><p class="muted">'+esc(p.translation)+'</p>':'')+'<small>Resumo do contexto'+(p.text&&p.translation?'':' · demonstração')+'</small><p>'+esc(p.summary)+'</p><div class="actions">'+button('Ler capítulo','read','link','data-id="'+esc(p.id)+'"')+button(icon('bookmark')+'Salvar em um tema','save','primary','data-id="'+esc(p.id)+'"')+'</div></article>').join('');
- return button('Voltar à pesquisa','reset','link back')+'<h1>Pesquisa</h1>'+form+'<section class="suggest" aria-live="polite"><h2>Passagens encontradas</h2>'+(loadingSearch?'<p>Buscando passagens…</p>':searchError?empty('A pesquisa falhou. Tente novamente.'):items||empty('Nenhuma boa correspondência. Tente uma referência, um tema ou outras palavras.'))+'</section>';
+ return '<h1>Resultados da pesquisa</h1>'+form+'<section class="suggest" aria-live="polite"><div class="results-heading"><h2>Passagens encontradas</h2>'+button(icon('search')+'Nova pesquisa','reset','new-search')+'</div>'+(loadingSearch?'<p>Buscando passagens…</p>':searchError?empty('A pesquisa falhou. Tente novamente.'):items||empty('Nenhuma boa correspondência. Tente uma referência, um tema ou outras palavras.'))+'</section>';
 }
 async function runSearch(value) {
  const clean=value.trim();
@@ -153,6 +153,7 @@ async function act(b) {
  const p=id?await getPassage(id):null;
  switch(action) {
  case 'reset': searchVersion++;loadingSearch=false;query='';results=[];render();main.querySelector('input')?.focus();break;
+ case 'clear-search': query='';results=[];searchError=false;render();main.querySelector('#query')?.focus();break;
  case 'suggest': if(sheet.open) sheet.close(); await runSearch(b.dataset.value);break;
  case 'suggest-more': dialog('Sugestões de pesquisa','<div class="chips">'+suggestions.map(item=>button(item.label,'suggest','', 'data-value="'+esc(item.value)+'"')).join('')+'</div>');break;
  case 'read': await read(p,tab);break;
