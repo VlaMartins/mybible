@@ -57,13 +57,19 @@ export function createBibleSource(data, expectedBooks=73) {
    const terms=[...new Set(tokens.filter(w=>!ignoredWords.has(w)))];
    if(!terms.length) return [];
    const phrase=' '+tokens.join(' ')+' ';
-   const exact=index.filter(row=>row.normalized.includes(phrase));
-   if(exact.length) return exact.slice(0,12).map(row=>passage(row.book,row.chapter,row.number,row.number));
-   const requiredMatches=terms.length===1?1:terms.length===2?2:Math.ceil(terms.length*.75);
+   const requiredMatches=terms.length<=3?terms.length:Math.ceil(terms.length*.75);
    return index.map(row=>{
     const matches=terms.filter(w=>row.normalized.includes(' '+w+' ')).length;
-    return {row,matches};
-   }).filter(hit=>hit.matches>=requiredMatches).sort((a,b)=>b.matches-a.matches).slice(0,12).map(({row})=>passage(row.book,row.chapter,row.number,row.number));
+    const exactPhrase=row.normalized.includes(phrase);
+    let closePair=true;
+    if(terms.length===2 && !exactPhrase) {
+     const verseWords=row.normalized.trim().split(' ');
+     const first=verseWords.indexOf(terms[0]);
+     const second=verseWords.indexOf(terms[1]);
+     closePair=first>=0 && second>=0 && Math.abs(first-second)<=4;
+    }
+    return {row,matches,exactPhrase,closePair};
+   }).filter(hit=>hit.matches>=requiredMatches && hit.closePair).sort((a,b)=>Number(b.exactPhrase)-Number(a.exactPhrase)||b.matches-a.matches).slice(0,12).map(({row})=>passage(row.book,row.chapter,row.number,row.number));
   },
   getPassage(id) {
    const match=id.match(/^matos:([A-Z0-9]{3}):(\d+):(\d+):(\d+)$/);
