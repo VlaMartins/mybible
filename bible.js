@@ -11,7 +11,16 @@ const examples = [
  ['jo-8-31-32','João','jo jn',8,31,32,'Jesus associa a liberdade a permanecer em sua palavra e conhecer a verdade.','a verdade vos libertará verdade liberdade libertar livres'],
  ['jo-11-25-26','João','jo jn',11,25,26,'Antes da ressurreição de Lázaro, Jesus conversa com Marta sobre a ressurreição e a vida.','luto morte perdeu pessoa consolar consolo falecimento ressurreição saudade'],
  ['ap-21-4','Apocalipse','ap apoc',21,4,4,'Na visão da nova criação, desaparecem o luto, a morte e a dor.','luto morte perdeu pessoa consolar consolo conforto lágrimas dor esperança'],
- ['is-55-10-11','Isaías','is isa',55,10,11,'A chuva que fecunda a terra é imagem da eficácia da palavra de Deus, que realiza sua missão.','palavra não voltar vazia retorna volta efeito cumpre chuva']
+ ['is-55-10-11','Isaías','is isa',55,10,11,'A chuva que fecunda a terra é imagem da eficácia da palavra de Deus, que realiza sua missão.','palavra não voltar vazia retorna volta efeito cumpre chuva'],
+ ['is-41-10','Isaías','is isa',41,10,10,'Isaías transmite uma palavra de confiança: Deus acompanha seu povo e o fortalece.','ansiedade medo temor preocupação receio coragem confiança'],
+ ['ps-41-6','Salmos','sl sal',41,6,6,'O salmista reconhece a tristeza que sente e dirige a si mesmo um convite à esperança em Deus.','desânimo desanimo tristeza abatimento angustia esperança'],
+ ['eph-4-26','Efésios','ef efes',4,26,26,'Paulo orienta a comunidade a lidar com a ira sem deixar que ela conduza ao pecado.','ira raiva impaciência impaciencia irritação controlar conflitos'],
+ ['pr-15-1','Provérbios','pr prov',15,1,1,'O provérbio destaca como uma resposta serena pode acalmar um conflito.','ira raiva impaciência impaciencia irritação calma conflito'],
+ ['ps-26-10','Salmos','sl sal',26,10,10,'O salmista expressa confiança de que o Senhor o acolhe mesmo diante do abandono.','solidão solidao abandono acolhimento companhia'],
+ ['1ts-5-18','1 Tessalonicenses','1ts 1 tess',5,18,18,'Paulo recomenda a gratidão em todas as circunstâncias, como parte da vida comunitária em Cristo.','gratidão gratidao agradecer agradecimento reconhecimento'],
+ ['pr-3-5-6','Provérbios','pr prov',3,5,6,'O texto convida a confiar em Deus e a buscar sua orientação nos caminhos da vida.','decisões decisão escolher escolha direção caminho discernimento'],
+ ['js-1-9','Josué','js jos',1,9,9,'Josué recebe o chamado à coragem e a lembrança de que Deus estará com ele.','coragem força força interior medo desânimo desanimo confiança'],
+ ['mt-11-28-30','Mateus','mt mat',11,28,30,'Jesus chama a si os que estão cansados e sobrecarregados e lhes oferece descanso.','consolo sofrimento cansado cansaço desânimo desanimo aflição tristeza ansiedade']
 ].map(([id,book,aliases,chapter,start,end,summary,keywords])=>({id,book,aliases,chapter,start,end,summary,keywords}));
 
 export const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
