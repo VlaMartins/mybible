@@ -1,0 +1,290 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>Minha Bíblia</title><meta name="description" content="Encontre passagens e prepare suas pregações."><style>:root{font-family:Inter,system-ui,sans-serif;color:#202733;background:#fff;--blue:#2463b5;--dark:#194a8a;--pale:#edf5ff;--muted:#485b74;--line:#dae4f0}
+*{box-sizing:border-box}body{margin:0}header{border-bottom:1px solid var(--line)}.top{max-width:1100px;margin:auto;padding:0 24px;display:flex;justify-content:space-between;align-items:center;min-height:65px}.brand{font-size:1rem;font-weight:600;color:var(--dark);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}main{max-width:672px;margin:auto;padding:54px 24px 115px}h1,h2,h3{font-weight:600;line-height:1.18;margin:0 0 12px;letter-spacing:-.025em}h1{font-size:clamp(2rem,6vw,2.8rem)}h2{font-size:1.35rem}p{line-height:1.55;margin:0 0 14px;overflow-wrap:anywhere}.lede,.muted,small{color:var(--muted)}.lede{margin-bottom:37px}small{font-size:.875rem}svg{width:22px;height:22px;flex:none;vertical-align:middle}nav,.actions,.chips,.heading{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.heading{justify-content:space-between;margin-bottom:24px}.heading h1{margin:0}button,input,textarea{font:inherit}button,nav a,.button{min-height:44px;padding:9px 14px;border-radius:10px;border:0;cursor:pointer;color:var(--dark);background:var(--pale);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500;text-decoration:none}button:disabled{cursor:default;opacity:.65}button.primary{background:var(--blue);color:#fff}button.primary:hover{background:var(--dark)}button.link,nav a{background:transparent}nav a{color:var(--muted);font-size:.9rem}nav a[aria-current]{color:var(--dark);background:var(--pale)}:focus-visible{outline:3px solid #347bd1;outline-offset:3px}label{display:block;margin-bottom:7px;font-weight:500}input:not([type=checkbox]),textarea{display:block;width:100%;min-height:52px;border-radius:12px;border:1px solid var(--line);padding:12px;background:#f6f9fd;color:inherit}textarea{min-height:106px;resize:vertical}.searchbox{position:relative}.searchbox svg{position:absolute;left:15px;top:15px;color:var(--muted);pointer-events:none}.searchbox input:not([type=checkbox]){padding-left:47px}.wide{width:100%;min-height:49px}.searchform button{margin-top:14px}.suggest{margin-top:30px}.chips button{border-radius:99px;padding-inline:18px}.card,.empty,.highlight{border:1px solid var(--line);border-radius:14px;padding:19px;margin:16px 0}.card h2,.highlight h2{color:var(--dark);overflow-wrap:anywhere}.highlight{background:var(--pale);border-left:3px solid var(--blue)}.note{white-space:pre-wrap}.empty{padding:28px 20px}.folder{width:100%;justify-content:flex-start;border-radius:0;border-bottom:1px solid var(--line);background:white;min-height:67px;text-align:left}.folder span{flex:1;overflow-wrap:anywhere}.folder svg{color:var(--blue)}.folder small{display:block}.back{margin-bottom:18px}.avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;margin-bottom:12px}dialog{width:min(100% - 24px,510px);max-height:85dvh;padding:23px;border:1px solid var(--line);border-radius:18px;color:inherit}dialog::backdrop{background:#182b4960}dialog form{display:grid;gap:13px}dialog .check{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;border-bottom:1px solid var(--line)}input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}.error{color:#9b2929;margin:0}.error:empty,#status:empty{display:none}#status{position:fixed;z-index:2;bottom:15px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 15px;border-radius:10px;background:#194a8a;color:white;margin:0}
+@media(max-width:650px){header{border-bottom:0}.top{min-height:66px;padding:env(safe-area-inset-top) 22px 0}main{padding:25px 22px calc(100px + env(safe-area-inset-bottom))}.lede{margin-bottom:36px}nav{position:fixed;z-index:1;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:0 10px env(safe-area-inset-bottom)}nav a{flex-direction:column;gap:4px;min-height:70px;border-radius:0;position:relative;padding:6px}nav a[aria-current]{background:white;color:var(--blue)}nav a[aria-current]::after{content:'';position:absolute;width:54px;height:3px;border-radius:3px;background:var(--blue);bottom:5px}dialog{margin:auto auto 0;width:100%;border-radius:20px 20px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}#status{bottom:calc(76px + env(safe-area-inset-bottom))}}
+</style><script type="module">
+// Plugue aqui uma fonte licenciada com search, getPassage e getChapter.
+const authorizedSource = null;
+
+// Resumos editoriais próprios. A base licenciada pode ser fornecida por bible-source.js.
+const examples = [
+ ['rm-5-3-5','Romanos','rm rom',5,3,5,'Paulo relaciona as tribulações, a perseverança e a esperança ao amor de Deus.','esperança perseverança dificuldade tribulação sofrimento'],
+ ['rm-15-13','Romanos','rm rom',15,13,13,'Paulo pede que Deus encha a comunidade de alegria e paz na fé, para que cresça na esperança.','esperança confiança alegria paz'],
+ ['mt-18-21-22','Mateus','mt mat',18,21,22,'Pedro pergunta quantas vezes deve perdoar. Jesus responde de modo a afastar a ideia de limitar o perdão.','perdão perdoar mágoa reconciliação setenta vezes sete'],
+ ['lc-15-11-32','Lucas','lc luc',15,11,32,'Na parábola do filho pródigo, o pai acolhe o filho que volta para casa e convida o irmão mais velho a alegrar-se.','perdão misericórdia reconciliação família filho pródigo arrependimento'],
+ ['hb-11-1','Hebreus','hb hebr',11,1,1,'O capítulo começa apresentando a fé e relembra pessoas que confiaram em Deus.','fé crer confiança acreditar'],
+ ['mc-9-24','Marcos','mc mar',9,24,24,'O pai de um menino pede a Jesus que o ajude em sua falta de fé.','fé acreditar dúvida incredulidade eu creio'],
+ ['jo-3-16','João','jo jn',3,16,16,'No encontro com Nicodemos, Jesus fala do amor de Deus pelo mundo e da vida eterna.','amor salvação filho unigênito vida eterna fé'],
+ ['jo-8-31-32','João','jo jn',8,31,32,'Jesus associa a liberdade a permanecer em sua palavra e conhecer a verdade.','a verdade vos libertará verdade liberdade libertar livres'],
+ ['jo-11-25-26','João','jo jn',11,25,26,'Antes da ressurreição de Lázaro, Jesus conversa com Marta sobre a ressurreição e a vida.','luto morte perdeu pessoa consolar consolo falecimento ressurreição saudade'],
+ ['ap-21-4','Apocalipse','ap apoc',21,4,4,'Na visão da nova criação, desaparecem o luto, a morte e a dor.','luto morte perdeu pessoa consolar consolo conforto lágrimas dor esperança'],
+ ['is-55-10-11','Isaías','is isa',55,10,11,'A chuva que fecunda a terra é imagem da eficácia da palavra de Deus, que realiza sua missão.','palavra não voltar vazia retorna volta efeito cumpre chuva']
+].map(([id,book,aliases,chapter,start,end,summary,keywords])=>({id,book,aliases,chapter,start,end,summary,keywords}));
+
+const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const reference = p => p.book+' '+p.chapter+','+p.start+(p.start===p.end?'':'–'+p.end);
+const getPassage = id => authorizedSource?.getPassage(id) ?? examples.find(p=>p.id===id);
+const ignored = new Set('a o e as os de da do das dos na no em com um uma para me se que sobre aquele trecho passagem alguem sua por nao'.split(' '));
+
+async function search(query) {
+ if(authorizedSource) return authorizedSource.search(query);
+ const normalized = normalize(query);
+ const ref = normalized.match(/^([\p{L}\d. ]+?)\s*(\d+)(?:\s*[:,.]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?$/u);
+ if(ref) {
+  const [,book,chapter,start,end] = ref;
+  return examples.filter(p=>[normalize(p.book),...p.aliases.split(' ')].includes(book.trim().replace(/\./g,'')) && p.chapter===+chapter && (!start || (+start<=p.end && +(end||start)>=p.start)));
+ }
+ const words = [...new Set(normalized.split(/[^a-z0-9]+/).filter(w=>w && !ignored.has(w)))];
+ return examples.map(p=>{
+  const terms = normalize(p.keywords).split(' ');
+  return {p,score:words.reduce((sum,w)=>sum+(terms.includes(w)?3:0),0)};
+ }).filter(r=>r.score>=3 && (words.length<4 || r.score>=6)).sort((a,b)=>b.score-a.score).slice(0,6).map(r=>r.p);
+}
+const getChapter = p => authorizedSource?.getChapter(p) ?? null;
+
+const account = (()=>{
+// Use apenas a URL do projeto e a chave publicável do Supabase.
+const supabaseUrl = '';
+const supabasePublishableKey = '';
+
+const configured = Boolean(supabaseUrl && supabasePublishableKey);
+let client;
+async function connect() {
+ if (!configured) return null;
+ const {createClient} = await import('https://esm.sh/@supabase/supabase-js@2.89.0');
+ client = createClient(supabaseUrl,supabasePublishableKey);
+ const {data,error} = await client.auth.getSession();
+ if (error) throw error;
+ return data.session?.user ?? null;
+}
+async function login() {
+ if (!client) throw new Error('O login com Google ainda não está disponível.');
+ const {error} = await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:new URL('.',location.href).href,queryParams:{prompt:'select_account'}}});
+ if(error) throw error;
+}
+async function logout() {
+ const {error} = await client.auth.signOut();
+ if(error) throw error;
+}
+async function result(request) {
+ const {data,error} = await request;
+ if(error) throw error;
+ return data;
+}
+const listThemes = () => result(client.from('themes').select('id,name,saved(id,passage_id,reference,note)').order('created_at'));
+const profile = user => result(client.from('profiles').upsert({id:user.id,name:user.user_metadata.full_name??null,email:user.email??null,photo:user.user_metadata.avatar_url??null}));
+const createTheme = (userId,name) => result(client.from('themes').insert({user_id:userId,name}).select('id').single());
+const renameTheme = (id,name) => result(client.from('themes').update({name}).eq('id',id));
+const deleteTheme = id => result(client.from('themes').delete().eq('id',id));
+const removePassage = id => result(client.from('saved').delete().eq('id',id));
+const updateNote = (id,note) => result(client.from('saved').update({note}).eq('id',id));
+const savePassage = rows => result(client.from('saved').upsert(rows,{onConflict:'theme_id,passage_id',ignoreDuplicates:true}));
+
+return {configured,connect,login,logout,listThemes,profile,createTheme,renameTheme,deleteTheme,removePassage,updateNote,savePassage};
+})();
+const main = document.querySelector('main');
+const sheet = document.querySelector('dialog');
+const status = document.querySelector('#status');
+const nav = document.querySelector('nav');
+const icons = {search:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/>',folder:'<path d="M3 6h7l2 3h9v10H3z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',plus:'<path d="M5 12h14M12 5v14"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>'};
+const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
+const esc = value => String(value??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const button = (label,action,cls='link',extra='') => '<button type="button" class="'+cls+'" data-action="'+action+'" '+extra+'>'+label+'</button>';
+const empty = text => '<div class="empty"><p>'+text+'</p></div>';
+const navItems = [['buscar','Buscar','search'],['temas','Meus temas','folder'],['perfil','Perfil','user']];
+let tab, query='', results=[], loadingSearch=false, searchVersion=0, searchError=false, passage=null, chapter=null, themeId=null, user=null, themes=[], accountError='', authLoading=account.configured;
+let returnFromChapter=null, timer;
+function notify(text) { clearTimeout(timer); status.textContent=text; timer=setTimeout(()=>status.textContent='',4200); }
+function navigate(destination) {
+ if(location.hash==='#'+destination) return;
+ location.hash=destination;
+}
+function route() {
+ const next=location.hash.slice(1);
+ const previous=tab;
+ tab=navItems.some(item=>item[0]===next)?next:'buscar';
+ render();
+ if(previous && previous!==tab) {window.scrollTo(0,0);focusHeading();}
+}
+function focusHeading() {main.querySelector('h1')?.focus({preventScroll:true});}
+window.addEventListener('hashchange',route);
+function render() {
+ nav.innerHTML=navItems.map(([id,label,symbol])=>'<a href="#'+id+'" '+(id===tab?'aria-current="page"':'')+'>'+icon(symbol)+label+'</a>').join('');
+ main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():profileScreen();
+ main.querySelector('h1')?.setAttribute('tabindex','-1');
+}
+function searchScreen() {
+ const form='<form id="search" class="searchform"><label for="query">O que você lembra?</label><div class="searchbox">'+icon('search')+'<input id="query" name="query" type="search" maxlength="280" placeholder="Palavras, referência ou tema" value="'+esc(query)+'" required></div><button class="primary wide">Buscar</button></form>';
+ if (!query) return '<h1>Pesquisa</h1><p class="lede">Lembre da ideia. Encontre a referência.</p>'+form+'<div class="suggest"><p class="muted">Sugestões</p><div class="chips">'+['Esperança','Perdão','Fé'].map(item=>button(item,'suggest','', 'data-value="'+item+'"')).join('')+'</div></div>';
+ const items=results.map(p=>'<article class="card"><h2>'+esc(reference(p))+'</h2>'+ (p.text&&p.translation?'<blockquote>'+esc(p.text)+'</blockquote><p class="muted">'+esc(p.translation)+'</p>':'')+'<small>Resumo do contexto'+(p.text&&p.translation?'':' · demonstração')+'</small><p>'+esc(p.summary)+'</p><div class="actions">'+button('Ler capítulo','read','link','data-id="'+esc(p.id)+'"')+button(icon('bookmark')+'Salvar em um tema','save','primary','data-id="'+esc(p.id)+'"')+'</div></article>').join('');
+ return button('Voltar à pesquisa','reset','link back')+'<h1>Pesquisa</h1>'+form+'<section class="suggest" aria-live="polite"><h2>Passagens encontradas</h2>'+(loadingSearch?'<p>Buscando passagens…</p>':searchError?empty('A pesquisa falhou. Tente novamente.'):items||empty('Nenhuma boa correspondência. Tente uma referência, um tema ou outras palavras.'))+'</section>';
+}
+async function runSearch(value) {
+ const clean=value.trim();
+ if(!clean) return;
+ const version=++searchVersion;
+ passage=null; query=clean; results=[]; searchError=false; loadingSearch=true; render();
+ try { const found=await search(clean); if(version===searchVersion) results=found; }
+ catch { if(version===searchVersion) searchError=true; }
+ finally { if(version===searchVersion){loadingSearch=false;render();focusHeading();} }
+}
+function reading() {
+ const p=passage;
+ return button(returnFromChapter==='temas'?'Voltar ao tema':'Voltar à busca','back','link back')+'<h1>'+esc(p.book)+' '+p.chapter+'</h1>'+
+ (chapter?'<p class="muted">'+esc(chapter.translation)+'</p>'+chapter.verses.map(v=>'<p'+(v.number>=p.start&&v.number<=p.end?' class="highlight"':'')+'><sup>'+v.number+'</sup> '+esc(v.text)+'</p>').join(''):'<p class="muted">O texto da Bíblia Ave-Maria aguarda uma fonte autorizada.</p><div class="highlight"><h2>'+esc(reference(p))+'</h2><small>Resumo editorial · demonstração</small><p>'+esc(p.summary)+'</p></div>')+
+ '<div class="actions">'+button(icon('bookmark')+'Salvar em um tema','save','primary','data-id="'+esc(p.id)+'"')+button('Copiar citação','copy','',p.text&&p.translation?'':'disabled')+'</div>';
+}
+function googleButton() {
+ return button(authLoading?'Carregando…':'Continuar com Google','login','primary',authLoading?'disabled':'')+ (accountError?'<p class="error">'+esc(accountError)+'</p>':!account.configured?'<p class="muted">O login com Google aguarda configuração.</p>':'');
+}
+function profileScreen() {
+ return '<h1>Perfil</h1>'+(user?'<section class="empty">'+(safePhoto(user.user_metadata.avatar_url)?'<img alt="" class="avatar" referrerpolicy="no-referrer" src="'+esc(user.user_metadata.avatar_url)+'">':'')+'<h2>'+esc(user.user_metadata.full_name||'Minha conta')+'</h2><p>'+esc(user.email)+'</p><p class="muted">Seus temas e anotações são privados.</p>'+button('Sair','logout','')+'</section>':'<p class="lede">Entre para guardar seus temas e anotações.</p>'+googleButton());
+}
+function safePhoto(url) {
+ try{return new URL(url).protocol==='https:';}catch{return false;}
+}
+function themesScreen() {
+ const selected=themes.find(t=>t.id===themeId);
+ if(user&&selected) return button('Voltar aos temas','theme-back','link back')+'<h1>'+esc(selected.name)+'</h1><div class="actions">'+button('Renomear tema','rename','')+button('Excluir tema','delete','link')+'</div>'+
+ (selected.saved.length?selected.saved.map(p=>'<article class="card"><h2>'+esc(p.reference)+'</h2>'+(p.note?'<small>Anotação pessoal</small><p class="note">'+esc(p.note)+'</p>':'<p class="muted">Sem anotação.</p>')+'<div class="actions">'+button('Ler capítulo','read','link','data-id="'+esc(p.passage_id)+'"')+button('Editar anotação','note','', 'data-id="'+esc(p.id)+'"')+button('Remover passagem','remove','link','data-id="'+esc(p.id)+'"')+'</div></article>').join(''):empty('Este tema ainda não tem passagens.'));
+ return '<div class="heading"><h1>Meus temas</h1>'+button(icon('plus'),'create','primary','aria-label="Criar tema"')+'</div>'+
+ (!user?'<p class="muted">Entre para criar temas e guardar suas passagens.</p>'+googleButton():themes.length?themes.map(t=>button(icon('folder')+'<span>'+esc(t.name)+'<small>'+t.saved.length+' '+(t.saved.length===1?'passagem':'passagens')+'</small></span><span aria-hidden="true" style="flex:0">›</span>','theme','folder','data-id="'+esc(t.id)+'"')).join(''):'<div class="empty"><p>Crie seu primeiro tema para organizar suas passagens.</p>'+button('Criar tema','create','primary')+'</div>');
+}
+function dialog(title,body,onSubmit,submit='Salvar') {
+ sheet.innerHTML='<form><h2 id="sheet-title">'+esc(title)+'</h2>'+body+'<p class="error" role="alert"></p><div class="actions"><button type="button" data-action="close">Cancelar</button>'+(onSubmit?'<button class="primary" type="submit">'+submit+'</button>':'')+'</div></form>';
+ if(!sheet.open) sheet.showModal();
+ if(!onSubmit) return;
+ sheet.querySelector('form').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const errorBox=form.querySelector('.error');
+  const controls=[...form.querySelectorAll('button')].filter(b=>!b.disabled);
+  controls.forEach(b=>b.disabled=true);
+  errorBox.textContent='';
+  try { await onSubmit(new FormData(form)); }
+  catch(error) {errorBox.textContent=error.userMessage||'Não foi possível concluir. Tente novamente.';}
+  finally {controls.forEach(b=>b.disabled=false);}
+ };
+}
+async function refresh() {themes=await account.listThemes();render();}
+function pending(intent) {
+ dialog('Entre para continuar','<p>Entre para guardar suas passagens, temas e anotações.</p>'+googleButton());
+ const loginButton=sheet.querySelector('[data-action=login]');
+ loginButton.dataset.intent=JSON.stringify(intent);
+}
+function selectedTheme() {return themes.find(t=>t.id===themeId);}
+function formError(userMessage) {return Object.assign(new Error(userMessage),{userMessage});}
+function themeDialog(existing,saveDraft) {
+ dialog(existing?'Renomear tema':'Criar tema','<div><label for="theme-name">Nome do tema</label><input id="theme-name" name="name" maxlength="100" value="'+esc(existing?.name)+'" required></div>',async data=>{
+  const name=data.get('name').trim();
+  if(!name) throw formError('Digite o nome do tema.');
+  const created=existing?await account.renameTheme(existing.id,name):await account.createTheme(user.id,name);
+  await refresh();
+  if(saveDraft){saveDraft.selected.add(created.id);saveDialog(saveDraft);}
+  else{sheet.close();notify(existing?'Tema renomeado.':'Tema criado.');}
+ },existing?'Salvar':'Criar tema');
+ if(saveDraft) {
+  const back=sheet.querySelector('[data-action=close]');
+  back.onclick=event=>{event.stopPropagation();saveDialog(saveDraft);};
+  sheet.oncancel=event=>{event.preventDefault();saveDialog(saveDraft);};
+ }
+}
+let draft;
+function saveDialog(current) {
+ draft=current;
+ sheet.oncancel=null;
+ const p=draft.p;
+ const checks=themes.map(t=>{
+  const exists=t.saved.some(v=>v.passage_id===p.id);
+  return '<label class="check"><input type="checkbox" name="theme" value="'+esc(t.id)+'" '+(exists?'checked disabled':draft.selected.has(t.id)?'checked':'')+'> '+esc(t.name)+(exists?' · já salva':'')+'</label>';
+ }).join('');
+ dialog('Salvar em um tema','<p class="muted">'+esc(reference(p))+'</p><div>'+checks+'</div>'+button('Criar novo tema','create-in-save','link')+'<div><label for="personal-note">Anotação pessoal (opcional)</label><textarea id="personal-note" name="note" maxlength="10000">'+esc(draft.note)+'</textarea></div>',async data=>{
+  const selected=data.getAll('theme');
+  if(!selected.length) throw formError('Selecione pelo menos um tema novo para esta passagem.');
+  await account.savePassage(selected.map(theme=>({theme_id:theme,passage_id:p.id,reference:reference(p),note:data.get('note').trim()})));
+  await refresh();
+  sheet.close();notify('Passagem salva.');
+ });
+}
+async function read(p,from) {
+ if(!p) {notify('Esta passagem não está na base atual.');return;}
+ returnFromChapter=from;chapter=null;passage=p;navigate('buscar');render();window.scrollTo(0,0);focusHeading();
+ try {const loaded=await getChapter(p);if(passage===p&&loaded){chapter=loaded;render();}}
+ catch {notify('Não foi possível carregar o capítulo.');}
+}
+async function act(b) {
+ const action=b.dataset.action;
+ const id=b.dataset.id;
+ const t=selectedTheme();
+ const p=id?await getPassage(id):null;
+ switch(action) {
+ case 'reset': searchVersion++;loadingSearch=false;query='';results=[];render();main.querySelector('input')?.focus();break;
+ case 'suggest': await runSearch(b.dataset.value);break;
+ case 'read': await read(p,tab);break;
+ case 'back': passage=null;if(returnFromChapter==='temas') navigate('temas');render();focusHeading();break;
+ case 'copy': if(passage?.text&&passage.translation){await navigator.clipboard.writeText(passage.text+' — '+reference(passage)+' · '+passage.translation);notify('Citação copiada.');}break;
+ case 'save': if(p){if(!user) pending({type:'save',id,query,reading:!!passage});else saveDialog({p,selected:new Set(),note:''});}break;
+ case 'theme': themeId=id;render();focusHeading();break;
+ case 'theme-back': themeId=null;render();focusHeading();break;
+ case 'create': if(user) themeDialog();else pending({type:'create'});break;
+ case 'rename': if(t) themeDialog(t);break;
+ case 'create-in-save': {
+  const data=new FormData(sheet.querySelector('form'));
+  draft.selected=new Set(data.getAll('theme'));draft.note=data.get('note');
+  themeDialog(null,draft);break;
+ }
+ case 'delete': if(t) dialog('Excluir tema','<p>Excluir <strong>'+esc(t.name)+'</strong> remove sua organização e as anotações deste tema. Sua conta e os registros de outros temas serão preservados.</p>',async()=>{await account.deleteTheme(t.id);themeId=null;await refresh();sheet.close();notify('Tema excluído.');},'Excluir tema');break;
+ case 'remove': dialog('Remover passagem','<p>A passagem e a anotação serão removidas deste tema. Outros temas serão preservados.</p>',async()=>{await account.removePassage(id);await refresh();sheet.close();notify('Passagem removida.');},'Remover passagem');break;
+ case 'note': {
+  const saved=t?.saved.find(v=>v.id===id);
+  if(saved) dialog('Editar anotação','<label for="edit-note">Anotação pessoal</label><textarea id="edit-note" name="note" maxlength="10000">'+esc(saved.note)+'</textarea>',async data=>{await account.updateNote(id,data.get('note').trim());await refresh();sheet.close();notify('Anotação atualizada.');});
+  break;
+ }
+ case 'close': sheet.close();break;
+ case 'login':
+  if(!account.configured){notify('O login com Google aguarda configuração.');if(sheet.open) sheet.querySelector('.error').textContent='O login com Google aguarda configuração.';break;}
+  b.disabled=true;b.textContent='Conectando…';
+  try{
+   sessionStorage.setItem('minha-biblia-retorno',b.dataset.intent||JSON.stringify({type:'profile',query}));
+   await account.login();
+  }catch{b.disabled=false;b.textContent='Continuar com Google';notify('Falha ao iniciar o login. Tente novamente.');if(sheet.open)sheet.querySelector('.error').textContent='Falha ao iniciar o login. Tente novamente.';}
+  break;
+ case 'logout': await account.logout();user=null;themes=[];themeId=null;sessionStorage.removeItem('minha-biblia-retorno');render();notify('Você saiu da conta.');break;
+ }
+}
+document.addEventListener('click',event=>{
+ const b=event.target.closest('button[data-action]');
+ if(b&&!b.disabled) act(b).catch(()=>notify('Não foi possível concluir. Tente novamente.'));
+});
+document.addEventListener('submit',event=>{
+ if(event.target.id!=='search')return;
+ event.preventDefault();runSearch(new FormData(event.target).get('query'));
+});
+sheet.addEventListener('close',()=>{sheet.oncancel=null;});
+async function boot() {
+ route();
+ if(!account.configured)return;
+ const raw=sessionStorage.getItem('minha-biblia-retorno');
+ const intent=raw?JSON.parse(raw):null;
+ const callbackError=new URLSearchParams(location.search).get('error')||new URLSearchParams(location.hash.slice(1)).get('error');
+ try {
+  user=await account.connect();
+  if(user){await account.profile(user);await refresh();}
+ }catch{accountError='Não foi possível conectar à conta. Tente novamente.';user=null;}
+ authLoading=false;
+ if(intent?.query) await runSearch(intent.query);
+ if(callbackError) notify(callbackError==='access_denied'?'Entrada cancelada.':'Não foi possível entrar com Google.');
+ if(user&&intent){
+  sessionStorage.removeItem('minha-biblia-retorno');
+  if(intent.type==='save'){
+   const p=await getPassage(intent.id);
+   if(p){if(intent.reading)await read(p,'buscar');saveDialog({p,selected:new Set(),note:''});}
+  }else if(intent.type==='create'){navigate('temas');themeDialog();}
+  else navigate('perfil');
+ }
+ render();
+}
+boot().catch(()=>{authLoading=false;accountError='Não foi possível conectar à conta.';render();});
+</script></head><body>
+<header><div class="top"><a href="#buscar" class="brand">Minha Bíblia</a><nav aria-label="Navegação principal"></nav></div></header>
+<main id="main"></main><p id="status" role="status"></p><dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+</body></html>
