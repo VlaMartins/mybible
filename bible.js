@@ -1,5 +1,5 @@
 // Resumos editoriais próprios. A base licenciada pode ser fornecida por bible-source.js.
-import { authorizedSource } from './bible-source.js';
+import { loadBible } from './bible-source.js';
 const examples = [
  ['rm-5-3-5','Romanos','rm rom',5,3,5,'Paulo relaciona as tribulações, a perseverança e a esperança ao amor de Deus.','esperança perseverança dificuldade tribulação sofrimento'],
  ['rm-15-13','Romanos','rm rom',15,13,13,'Paulo pede que Deus encha a comunidade de alegria e paz na fé, para que cresça na esperança.','esperança confiança alegria paz'],
@@ -16,21 +16,20 @@ const examples = [
 
 export const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 export const reference = p => p.book+' '+p.chapter+','+p.start+(p.start===p.end?'':'–'+p.end);
-export const getPassage = id => authorizedSource?.getPassage(id) ?? examples.find(p=>p.id===id);
+export const getPassage = async id => id.startsWith('matos:') ? (await loadBible()).getPassage(id) : examples.find(p=>p.id===id);
 const ignored = new Set('a o e as os de da do das dos na no em com um uma para me se que sobre aquele trecho passagem alguem sua por nao'.split(' '));
 
 export async function search(query) {
- if(authorizedSource) return authorizedSource.search(query);
+ const source=await loadBible();
+ const direct=source.byReference(query);
+ if(direct!==null) return direct;
  const normalized = normalize(query);
- const ref = normalized.match(/^([\p{L}\d. ]+?)\s*(\d+)(?:\s*[:,.]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?$/u);
- if(ref) {
-  const [,book,chapter,start,end] = ref;
-  return examples.filter(p=>[normalize(p.book),...p.aliases.split(' ')].includes(book.trim().replace(/\./g,'')) && p.chapter===+chapter && (!start || (+start<=p.end && +(end||start)>=p.start)));
- }
  const words = [...new Set(normalized.split(/[^a-z0-9]+/).filter(w=>w && !ignored.has(w)))];
- return examples.map(p=>{
+ const curated = examples.map(p=>{
   const terms = normalize(p.keywords).split(' ');
   return {p,score:words.reduce((sum,w)=>sum+(terms.includes(w)?3:0),0)};
- }).filter(r=>r.score>=3 && (words.length<4 || r.score>=6)).sort((a,b)=>b.score-a.score).slice(0,6).map(r=>r.p);
+ }).filter(r=>r.score>=3 && (words.length<4 || r.score>=6)).sort((a,b)=>b.score-a.score).slice(0,6).flatMap(({p})=>(source.byReference(reference(p))??[]).map(match=>({...match,summary:p.summary})));
+ const exact=source.search(query);
+ return [...new Map([...curated,...exact].map(p=>[p.id,p])).values()].slice(0,12);
 }
-export const getChapter = p => authorizedSource?.getChapter(p) ?? null;
+export const getChapter = async p => p.bookId ? (await loadBible()).getChapter(p) : null;
