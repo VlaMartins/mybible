@@ -9,7 +9,7 @@ const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" st
 const esc = value => String(value??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button = (label,action,cls='link',extra='') => '<button type="button" class="'+cls+'" data-action="'+action+'" '+extra+'>'+label+'</button>';
 const empty = text => '<div class="empty"><p>'+text+'</p></div>';
-const navItems = [['buscar','Buscar','search'],['temas','Meus temas','folder'],['perfil','Perfil','user']];
+const navItems = [['buscar','Buscar','search'],['temas','Minhas Coleções','folder'],['perfil','Perfil','user']];
 const suggestions = [
  {label:'Ansiedade e medo',value:'ansiedade e medo'},
  {label:'Desânimo',value:'desânimo'},
@@ -81,7 +81,7 @@ function themesScreen() {
  const selected=themes.find(t=>t.id===themeId);
  if(user&&selected) return button('Voltar aos temas','theme-back','link back')+'<h1>'+esc(selected.name)+'</h1><div class="actions">'+button('Renomear tema','rename','')+button('Excluir tema','delete','link')+'</div>'+
  (selected.saved.length?selected.saved.map(p=>'<article class="card"><h2>'+esc(p.reference)+'</h2>'+(p.note?'<small>Anotação pessoal</small><p class="note">'+esc(p.note)+'</p>':'<p class="muted">Sem anotação.</p>')+'<div class="actions">'+button('Ler capítulo','read','link','data-id="'+esc(p.passage_id)+'"')+button('Editar anotação','note','', 'data-id="'+esc(p.id)+'"')+button('Remover passagem','remove','link','data-id="'+esc(p.id)+'"')+'</div></article>').join(''):empty('Este tema ainda não tem passagens.'));
- return '<div class="heading"><h1>Meus temas</h1>'+button(icon('plus'),'create','primary','aria-label="Criar tema"')+'</div>'+
+ return '<div class="heading"><h1>Minhas Coleções</h1>'+button(icon('plus'),'create','primary','aria-label="Criar tema"')+'</div>'+
  (!user?'<p class="muted">Entre para criar temas e guardar suas passagens.</p>'+googleButton():themes.length?themes.map(t=>button(icon('folder')+'<span>'+esc(t.name)+'<small>'+t.saved.length+' '+(t.saved.length===1?'passagem':'passagens')+'</small></span><span aria-hidden="true" style="flex:0">›</span>','theme','folder','data-id="'+esc(t.id)+'"')).join(''):'<div class="empty"><p>Crie seu primeiro tema para organizar suas passagens.</p>'+button('Criar tema','create','primary')+'</div>');
 }
 function dialog(title,body,onSubmit,submit='Salvar') {
