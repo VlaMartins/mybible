@@ -79,6 +79,17 @@ export function createBibleSource(data, expectedBooks=73) {
   getChapter(passage) {
    const verses=books.get(passage.bookId)?.chapters[passage.chapter];
    return verses?{translation,verses}:null;
+  },
+  listBooks() {
+   return [...books.values()].map(book=>({id:book.id,name:book.name,chapterCount:Object.keys(book.chapters).length}));
+  },
+  listChapters(bookId) {
+   const book=books.get(bookId);
+   return book?Object.keys(book.chapters).map(Number):[];
+  },
+  getBook(bookId) {
+   const book=books.get(bookId);
+   return book?{id:book.id,name:book.name,chapterCount:Object.keys(book.chapters).length}:null;
   }
  };
 }
