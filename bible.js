@@ -21,7 +21,7 @@ const examples = [
  ['1ts-5-18','1 Tessalonicenses','1ts 1 tess',5,18,18,'Paulo recomenda a gratidão em todas as circunstâncias, como parte da vida comunitária em Cristo.','gratidão gratidao agradecer agradecimento reconhecimento'],
  ['pr-3-5-6','Provérbios','pr prov',3,5,6,'O texto convida a confiar em Deus e a buscar sua orientação nos caminhos da vida.','decisões decisão escolher escolha direção caminho discernimento'],
  ['js-1-9','Josué','js jos',1,9,9,'Josué recebe o chamado à coragem e a lembrança de que Deus estará com ele.','coragem força força interior medo desânimo desanimo confiança'],
- ['mt-11-28-30','Mateus','mt mat',11,28,30,'Jesus chama a si os que estão cansados e sobrecarregados e lhes oferece descanso.','consolo sofrimento cansado cansaço desânimo desanimo aflição tristeza ansiedade']
+ ['mt-11-28-30','Mateus','mt mat',11,28,30,'Jesus chama a si os que estão cansados e sobrecarregados e lhes oferece descanso.','consolo sofrimento cansado cansaço desânimo desanimo aflição tristeza ansiedade'],
  ['gen-1','Gênesis','gen',1,1,5,'Deus cria o céu, a terra e a luz.','criação criar origem começo universo mundo luz'],
  ['gen-7','Gênesis','gen',7,1,5,'Noé entra na arca com sua família antes do dilúvio.','noé noe arca dilúvio inundação enchente animais'],
  ['gen-22','Gênesis','gen',22,1,14,'Abraão parte com Isaac e Deus providencia um cordeiro.','abraão abraao isaac sacrifício cordeiro obediência'],
@@ -34,7 +34,7 @@ const examples = [
  ['lc-2','Lucas','lc',2,1,20,'Jesus nasce em Belém e é anunciado aos pastores.','nascimento natal manjedoura belém maria josé pastores anjos'],
  ['mt-3','Mateus','mt',3,13,17,'Jesus é batizado por João no rio Jordão.','batismo joão jordão água espírito pomba'],
  ['mt-4','Mateus','mt',4,1,11,'Jesus enfrenta a tentação no deserto e permanece fiel a Deus.','tentação deserto diabo satanás jejum pecado'],
- ['mc-4','Marcos','mc',4,35,41,'Jesus acalma a tempestade enquanto os discípulos temem no barco.','tempestade barco vento ondas medo acalmar discípulos'],
+ ['mc-4','Marcos','mc',4,35,41,'Jesus acalma a tempestade enquanto os discípulos temem no barco.','tempestade barco vento ondas medo acalmar acalma acalmou discípulos'],
  ['mt-14','Mateus','mt',14,13,21,'Jesus alimenta uma multidão com cinco pães e dois peixes.','multiplicação pães peixes fome alimentar comida multidão partilha'],
  ['lc-10','Lucas','lc',10,30,37,'Um samaritano socorre um homem ferido à beira do caminho.','bom samaritano próximo ajudar socorrer ferido cuidado compaixão'],
  ['jo-4','João','jo',4,5,26,'Jesus conversa com uma mulher samaritana junto ao poço.','samaritana poço água conversa mulher sede encontro'],
