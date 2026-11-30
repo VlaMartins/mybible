@@ -32,3 +32,5 @@
 @media(max-width:650px){nav a{order:0}}
 
 .saved-preview{margin:1px 0 4px;color:var(--text);font-family:Georgia,"Times New Roman",serif;font-size:.94rem;line-height:1.5;max-width:68ch}.saved-passage .saved-preview{font-size:.9rem;line-height:1.4;color:var(--muted)}.saved-passage{padding-block:10px}
+
+.verse-select{display:inline;min-height:0;padding:0;border-radius:5px;background:transparent;color:inherit;font:inherit;font-weight:400;line-height:inherit;text-align:left;white-space:normal;vertical-align:baseline}.verse-select:hover{background:var(--pale)}.verse-select[aria-pressed="true"]{background:var(--pale);box-shadow:0 0 0 3px var(--pale);color:var(--dark)}.chapter-verse{border-radius:5px}.verse-selection-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0;padding:12px;border-radius:12px;background:var(--field);color:var(--muted)}.verse-selection-actions>span{margin-right:auto;font-size:.9rem}.verse-selection-actions button{min-height:40px}
