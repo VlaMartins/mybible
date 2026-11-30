@@ -120,8 +120,8 @@ function bookBreadcrumb(book=null,chapterNumber=null) {
 }
 function booksScreen() {
  const oldBooks=bookCatalog.slice(0,46),newBooks=bookCatalog.slice(46);
- const list=items=>'<div class="book-list">'+items.map(book=>'<a class="book-link" href="#livro-'+esc(book.id)+'"><span>'+esc(book.name)+'</span><small>'+book.chapterCount+' '+(book.chapterCount===1?'capítulo':'capítulos')+'</small></a>').join('')+'</div>';
- return bookBreadcrumb()+'<h1>Livros da Bíblia</h1><p class="lede">Escolha um livro para ver seus capítulos.</p><section class="book-group"><h2>Antigo Testamento</h2>'+list(oldBooks)+'</section><section class="book-group"><h2>Novo Testamento</h2>'+list(newBooks)+'</section>';
+ const list=items=>'<div class="book-grid">'+items.map(book=>'<a class="book-link" data-book-name="'+esc(searchKey(book.name))+'" href="#livro-'+esc(book.id)+'">'+esc(book.name)+'</a>').join('')+'</div>';
+ return bookBreadcrumb()+'<h1>Livros da Bíblia</h1><p class="lede">Busque pelo nome ou escolha um testamento.</p><label class="sr-only" for="book-filter">Buscar livro da Bíblia</label><input id="book-filter" type="search" placeholder="Ex.: João, Gênesis, Salmos" autocomplete="off"><div class="testament-groups"><details class="book-testament"><summary>Antigo Testamento <small>46 livros</small></summary>'+list(oldBooks)+'</details><details class="book-testament"><summary>Novo Testamento <small>27 livros</small></summary>'+list(newBooks)+'</details><p class="book-no-results" hidden>Nenhum livro encontrado com esse nome.</p></div>';
 }
 function bookScreen() {
  const book=bookCatalog?.find(item=>item.id===selectedBookId);
@@ -136,12 +136,6 @@ async function loadBookCatalog() {
  catch {catalogError=true;notify('Não foi possível carregar a lista de livros.');}
  finally {catalogLoading=false;if(tab==='livros'||tab==='livro')render();populateMenuBooks();}
 }
-function populateMenuBooks() {
- if(!bookCatalog)return;
- const groups=[['menu-old-books',bookCatalog.slice(0,46)],['menu-new-books',bookCatalog.slice(46)]];
- for(const [id,books] of groups){const target=document.getElementById(id);if(target)target.innerHTML=books.map(book=>'<a href="#livro-'+esc(book.id)+'">'+esc(book.name)+'</a>').join('');}
-}
-document.querySelector('#extra-menu')?.addEventListener('toggle',event=>{if(event.target.open){if(bookCatalog)populateMenuBooks();else loadBookCatalog();}});
 
 async function loadRequestedChapter() {
  const key=selectedBookId+':'+selectedChapterNumber;
@@ -314,6 +308,14 @@ async function act(b) {
  case 'logout': await account.logout();user=null;userRole='user';themes=[];themeId=null;sessionStorage.removeItem('minha-biblia-retorno');render();notify('Você saiu da conta.');break;
  }
 }
+document.addEventListener('input',event=>{
+ if(event.target.id!=='book-filter')return;
+ const query=searchKey(event.target.value);
+ const groups=[...main.querySelectorAll('.book-testament')];
+ let visible=0;
+ for(const group of groups){let count=0;for(const link of group.querySelectorAll('[data-book-name]')){const match=!query||link.dataset.bookName.includes(query);link.hidden=!match;if(match)count++;}group.open=Boolean(query&&count);visible+=count;}
+ const empty=main.querySelector('.book-no-results');if(empty)empty.hidden=visible!==0;
+});
 document.addEventListener('click',event=>{
  const brand=event.target.closest('.brand');
  if(brand){
