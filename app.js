@@ -51,7 +51,7 @@ const suggestions = [
 
 let tab, query='', results=[], loadingSearch=false, searchVersion=0, searchError=false, passage=null, chapter=null, themeId=null, user=null, userRole='user', themes=[], accountError='', authLoading=account.configured;
 const searchHistoryKey='minha-biblia-search-history';
-const searchKey=value=>String(value??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
+const searchKey=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function loadSearchHistory() {
  try {
   const value=JSON.parse(localStorage.getItem(searchHistoryKey)||'[]');
@@ -60,7 +60,7 @@ function loadSearchHistory() {
 }
 let recentSearches=loadSearchHistory();
 function rememberSearch(value) {
- const clean=String(value).trim().replace(/\\s+/g,' ');
+ const clean=String(value).trim().replace(/\s+/g,' ');
  const key=searchKey(clean);
  recentSearches=[clean,...recentSearches.filter(item=>searchKey(item)!==key)].slice(0,5);
  try {localStorage.setItem(searchHistoryKey,JSON.stringify(recentSearches));} catch {}
