@@ -79,7 +79,7 @@ export async function search(query) {
   const direct=words.reduce((n,w)=>n+(terms.has(w)?1:0),0);
   const related=[...expanded].reduce((n,w)=>n+(words.includes(w)?0:terms.has(w)?1:0),0);
   return {p,direct,score:direct*3+related};
- }).filter(row=>row.score>=3).sort((a,b)=>b.score-a.score||b.direct-a.direct).slice(0,8)
+ }).filter(row=>row.score>=4 || (words.length===1 && row.score>=3)).sort((a,b)=>b.score-a.score||b.direct-a.direct).slice(0,8)
   .flatMap(({p})=>(source.byReference(reference(p))??[]).map(match=>({...match,summary:p.summary})));
  const exact=source.search(query);
  return [...new Map([...curated,...exact].map(p=>[p.id,p])).values()].slice(0,12);
