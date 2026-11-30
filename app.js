@@ -26,6 +26,11 @@ function applyTheme(theme,save=true) {
 applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light',false);
 themeToggle.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 const esc = value => String(value??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const collectionPalette=['#2463b5','#8b5e34','#7a4e9b','#227a61','#b45b31','#a0445d','#647d22','#5b65a8','#007c91','#995f00'];
+function collectionColors(){try{return JSON.parse(localStorage.getItem('minha-biblia-collection-colors-'+(user?.id||'guest'))||'{}')}catch{return {}}}
+function collectionColor(theme,index=themes.indexOf(theme)){const colors=collectionColors();if(/^#[0-9a-f]{6}$/i.test(colors[theme.id]||''))return colors[theme.id];return collectionPalette[(index<0?0:index)%collectionPalette.length]}
+function saveCollectionColor(themeId,color){if(!/^#[0-9a-f]{6}$/i.test(color))throw formError('Escolha uma cor válida.');const colors=collectionColors();colors[themeId]=color;localStorage.setItem('minha-biblia-collection-colors-'+(user?.id||'guest'),JSON.stringify(colors))}
 const button = (label,action,cls='link',extra='') => '<button type="button" class="'+cls+'" data-action="'+action+'" '+extra+'>'+label+'</button>';
 const empty = text => '<div class="empty"><p>'+text+'</p></div>';
 function savedFontScale() {
@@ -129,8 +134,15 @@ async function loadBookCatalog() {
  catalogLoading=true;catalogError=false;
  try {bookCatalog=await listBibleBooks();}
  catch {catalogError=true;notify('Não foi possível carregar a lista de livros.');}
- finally {catalogLoading=false;if(tab==='livros'||tab==='livro')render();}
+ finally {catalogLoading=false;if(tab==='livros'||tab==='livro')render();populateMenuBooks();}
 }
+function populateMenuBooks() {
+ if(!bookCatalog)return;
+ const groups=[['menu-old-books',bookCatalog.slice(0,46)],['menu-new-books',bookCatalog.slice(46)]];
+ for(const [id,books] of groups){const target=document.getElementById(id);if(target)target.innerHTML=books.map(book=>'<a href="#livro-'+esc(book.id)+'">'+esc(book.name)+'</a>').join('');}
+}
+document.querySelector('#extra-menu')?.addEventListener('toggle',event=>{if(event.target.open){if(bookCatalog)populateMenuBooks();else loadBookCatalog();}});
+
 async function loadRequestedChapter() {
  const key=selectedBookId+':'+selectedChapterNumber;
  if(chapterLoadKey===key)return;
@@ -185,12 +197,12 @@ function safePhoto(url) {
 }
 function themesScreen() {
  const selected=themes.find(t=>t.id===themeId);
- if(user&&selected) return button('Voltar às coleções','theme-back','link back')+'<h1>'+esc(selected.name)+'</h1><div class="actions">'+button('Renomear coleção','rename','')+button('Excluir coleção','delete','link')+'</div>'+
+ if(user&&selected) return button('Voltar às coleções','theme-back','link back')+'<h1 style="color:'+collectionColor(selected)+'">'+esc(selected.name)+'</h1><div class="actions">'+button('Alterar cor','color','')+button('Renomear coleção','rename','')+button('Excluir coleção','delete','link')+'</div>'+
  (selected.saved.length?selected.saved.map(p=>'<article class="card"><h2>'+esc(p.reference)+'</h2>'+(p.note?'<small>Anotação pessoal</small><p class="note">'+esc(p.note)+'</p>':'<p class="muted">Sem anotação.</p>')+'<div class="actions">'+button('Ler capítulo','read','link','data-id="'+esc(p.passage_id)+'"')+button('Editar anotação','note','', 'data-id="'+esc(p.id)+'"')+button('Remover passagem','remove','link','data-id="'+esc(p.id)+'"')+'</div></article>').join(''):empty('Esta coleção ainda não tem passagens.'));
  const savedRows=user?themes.flatMap(theme=>theme.saved.map(p=>({theme,p}))):[];
- const savedSection=user?'<section class="saved-list"><h2>Passagens salvas</h2>'+(savedRows.length?'<ul class="saved-items">'+savedRows.map(({theme,p})=>'<li class="saved-passage"><div class="saved-passage-heading"><h3>'+button(esc(p.reference),'read','passage-reference','data-id="'+esc(p.passage_id)+'" aria-label="Abrir '+esc(p.reference)+'"')+'</h3><span class="collection-label">'+esc(theme.name)+button('×','remove','remove-saved','data-id="'+esc(p.id)+'" aria-label="Remover de '+esc(theme.name)+'" title="Remover desta coleção"')+'</span></div>'+'</li>').join('')+'</ul>':empty('As passagens que você salvar nas coleções aparecerão aqui.'))+'</section>':'';
+ const savedSection=user?'<section class="saved-list"><h2>Passagens salvas</h2>'+(savedRows.length?'<ul class="saved-items">'+savedRows.map(({theme,p})=>'<li class="saved-passage"><div class="saved-passage-heading"><h3>'+button(esc(p.reference),'read','passage-reference','data-id="'+esc(p.passage_id)+'" aria-label="Abrir '+esc(p.reference)+'"')+'</h3><span class="collection-label" style="color:'+collectionColor(theme)+'">'+esc(theme.name)+'</span></div></li>').join('')+'</ul>':empty('As passagens que você salvar nas coleções aparecerão aqui.'))+'</section>':'';
  return '<div class="heading"><h1>Minhas Coleções</h1>'+button(icon('plus'),'create','primary','aria-label="Criar coleção"')+'</div>'+
- (!user?'<p class="muted">Entre para criar coleções e guardar suas passagens.</p>'+googleButton():(themes.length?'<div class="collection-list">'+themes.map(t=>button(icon('folder')+'<span>'+esc(t.name)+'<small>'+t.saved.length+' '+(t.saved.length===1?'passagem':'passagens')+'</small></span><span aria-hidden="true" style="flex:0">›</span>','theme','folder','data-id="'+esc(t.id)+'"')).join('')+'</div>':'<div class="empty"><p>Crie sua primeira coleção para organizar suas passagens.</p>'+button('Criar coleção','create','primary')+'</div>')+savedSection);
+ (!user?'<p class="muted">Entre para criar coleções e guardar suas passagens.</p>'+googleButton():(themes.length?'<div class="collection-list">'+themes.map((t,i)=>button(icon('folder')+'<span><span class="collection-name" style="color:'+collectionColor(t,i)+'">'+esc(t.name)+'</span><small>'+t.saved.length+' '+(t.saved.length===1?'passagem':'passagens')+'</small></span><span aria-hidden="true" style="flex:0">›</span>','theme','folder','data-id="'+esc(t.id)+'"')).join('')+'</div>':'<div class="empty"><p>Crie sua primeira coleção para organizar suas passagens.</p>'+button('Criar coleção','create','primary')+'</div>')+savedSection);
 }
 function dialog(title,body,onSubmit,submit='Salvar') {
  sheet.innerHTML='<form><h2 id="sheet-title">'+esc(title)+'</h2>'+body+'<p class="error" role="alert"></p><div class="actions"><button type="button" data-action="close">Cancelar</button>'+(onSubmit?'<button class="primary" type="submit">'+submit+'</button>':'')+'</div></form>';
@@ -276,6 +288,7 @@ async function act(b) {
  case 'theme-back': themeId=null;render();focusHeading();break;
  case 'create': if(user) themeDialog();else pending({type:'create'});break;
  case 'rename': if(t) themeDialog(t);break;
+ case 'color': if(t) dialog('Cor da coleção','<div><label for="theme-color">Escolha uma cor para o nome desta coleção</label><input id="theme-color" name="color" type="color" value="'+collectionColor(t)+'" required></div>',async data=>{saveCollectionColor(t.id,data.get('color'));render();sheet.close();notify('Cor da coleção atualizada.');});break;
  case 'create-in-save': {
   const data=new FormData(sheet.querySelector('form'));
   draft.selected=new Set(data.getAll('theme'));draft.note=data.get('note');
