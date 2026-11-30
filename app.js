@@ -319,6 +319,13 @@ document.addEventListener('input',event=>{
 const extraMenu=document.querySelector('#extra-menu');
 document.addEventListener('click',event=>{if(!extraMenu?.open||event.target.closest('#extra-menu summary'))return;extraMenu.open=false;});
 document.addEventListener('click',event=>{
+ const searchLink=event.target.closest('nav a[href="#buscar"]');
+ if(searchLink){
+  event.preventDefault();
+  passage=null;chapter=null;chapterOnly=false;query='';results=[];loadingSearch=false;searchError=false;
+  navigate('buscar');render();window.scrollTo(0,0);main.querySelector('#query')?.focus();
+  return;
+ }
  const brand=event.target.closest('.brand');
  if(brand){
   event.preventDefault();
