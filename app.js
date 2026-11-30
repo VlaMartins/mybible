@@ -4,11 +4,45 @@ const main = document.querySelector('main');
 const sheet = document.querySelector('dialog');
 const status = document.querySelector('#status');
 const nav = document.querySelector('nav');
+const fontToggle = document.querySelector('#font-toggle');
+const fontPanel = document.querySelector('#font-panel');
+const fontScaleLabel = document.querySelector('#font-scale-label');
+const fontDecrease = document.querySelector('#font-decrease');
+const fontIncrease = document.querySelector('#font-increase');
+const fontReset = document.querySelector('#font-reset');
+const fontPreferenceKey = 'minha-biblia-font-size';
+
 const icons = {search:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/>',folder:'<path d="M3 6h7l2 3h9v10H3z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',plus:'<path d="M5 12h14M12 5v14"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>'};
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
 const esc = value => String(value??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button = (label,action,cls='link',extra='') => '<button type="button" class="'+cls+'" data-action="'+action+'" '+extra+'>'+label+'</button>';
 const empty = text => '<div class="empty"><p>'+text+'</p></div>';
+function savedFontScale() {
+ try {
+  const value=Number(localStorage.getItem(fontPreferenceKey));
+  return Number.isInteger(value)&&value>=100&&value<=170&&value%10===0?value:100;
+ } catch {return 100;}
+}
+let fontScale=savedFontScale();
+function applyFontScale(value,save=true) {
+ fontScale=Math.max(100,Math.min(170,Math.round(value/10)*10));
+ document.documentElement.style.fontSize=fontScale+'%';
+ fontScaleLabel.textContent=fontScale+'%';
+ fontDecrease.disabled=fontScale<=100;
+ fontIncrease.disabled=fontScale>=170;
+ if(save) try {localStorage.setItem(fontPreferenceKey,String(fontScale));} catch {}
+}
+function setFontPanel(open) {
+ fontPanel.hidden=!open;
+ fontToggle.setAttribute('aria-expanded',String(open));
+}
+fontToggle.addEventListener('click',()=>setFontPanel(fontPanel.hidden));
+fontDecrease.addEventListener('click',()=>applyFontScale(fontScale-10));
+fontIncrease.addEventListener('click',()=>applyFontScale(fontScale+10));
+fontReset.addEventListener('click',()=>applyFontScale(100));
+document.addEventListener('click',event=>{if(!event.target.closest('.font-tools'))setFontPanel(false);});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!fontPanel.hidden){setFontPanel(false);fontToggle.focus();}});
+applyFontScale(fontScale,false);
 const navItems = [['buscar','Buscar','search'],['temas','Minhas Coleções','folder'],['perfil','Perfil','user']];
 const suggestions = [
  {label:'Ansiedade e medo',value:'ansiedade e medo'},
