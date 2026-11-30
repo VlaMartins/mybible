@@ -316,6 +316,8 @@ document.addEventListener('input',event=>{
  for(const group of groups){let count=0;for(const link of group.querySelectorAll('[data-book-name]')){const match=!query||link.dataset.bookName.includes(query);link.hidden=!match;if(match)count++;}group.open=Boolean(query&&count);visible+=count;}
  const empty=main.querySelector('.book-no-results');if(empty)empty.hidden=visible!==0;
 });
+const extraMenu=document.querySelector('#extra-menu');
+document.addEventListener('click',event=>{if(!extraMenu?.open||event.target.closest('#extra-menu summary'))return;extraMenu.open=false;});
 document.addEventListener('click',event=>{
  const brand=event.target.closest('.brand');
  if(brand){
