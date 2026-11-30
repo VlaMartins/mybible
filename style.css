@@ -111,3 +111,9 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}.boo
 
 .chapter-actions>.copy-action{background:var(--field);border:1px solid var(--line);color:var(--muted);font-weight:500}
 .chapter-actions>.copy-action:hover{background:var(--pale);color:var(--dark)}
+
+.saved-access{margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+.saved-access .folder{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--field)}
+.saved-library-heading{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.saved-library-heading h2{margin:0}
+.saved-library-card .saved-preview{margin-top:10px}
