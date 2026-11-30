@@ -5,6 +5,7 @@ const words = value => fold(value).match(/[a-z0-9]+/g) ?? [];
 const bookKey = value => words(value).join('');
 const ignoredWords = new Set('a o e as os de da do das dos na no em com um uma para se que sobre aquele trecho passagem alguem sua por vos nao me'.split(' '));
 const aliases = {JHN:['Jo','João','Jn'],ISA:['Is','Isaías'],ROM:['Rm','Romanos'],SIR:['Eclo','Sirácida','Eclesiástico'],TOB:['Tb','Tobias'],PSA:['Sl','Salmos']};
+const chapterHeadings={MAT:{15:[[1,'Jesus e a tradição judaica'],[21,'A fé da mulher cananeia'],[29,'Jesus cura muitos doentes'],[32,'Jesus alimenta quatro mil pessoas']]}};
 let activeSource;
 let loading;
 export function createBibleSource(data, expectedBooks=73) {
@@ -27,6 +28,7 @@ export function createBibleSource(data, expectedBooks=73) {
     chapterVerses.push(verse);
     index.push({book,chapter:Number(chapter),number:verse.number, normalized:' '+words(verse.text).join(' ')+' '});
    }
+   for(const [number,title] of chapterHeadings[book.id]?.[chapter]??[]){const verse=chapterVerses.find(item=>item.number===number);if(verse)verse.heading=title;}
   }
  }
  function passage(book,chapter,start,end) {
