@@ -66,8 +66,7 @@ function rememberSearch(value) {
  try {localStorage.setItem(searchHistoryKey,JSON.stringify(recentSearches));} catch {}
 }
 function historySection() {
- if(!recentSearches.length) return '';
- return '<section class="recent-searches" aria-label="Pesquisas recentes"><div class="recent-heading"><div><h2>Pesquisas recentes</h2><small>Neste dispositivo</small></div>'+button('Limpar histórico','clear-history','link')+'</div><div class="chips">'+recentSearches.map(item=>button(esc(item),'history','', 'data-value="'+esc(item)+'"')).join('')+'</div></section>';
+ return '<section class="recent-searches" aria-label="Pesquisas recentes"><div class="recent-heading"><div><h2>Pesquisas recentes</h2><small>Neste dispositivo · até 5 buscas</small></div>'+(recentSearches.length?button('Limpar histórico','clear-history','link'):'')+'</div>'+(recentSearches.length?'<div class="chips">'+recentSearches.map(item=>button(esc(item),'history','', 'data-value="'+esc(item)+'"')).join('')+'</div>':'<p class="muted">Suas próximas pesquisas aparecerão aqui.</p>')+'</section>';
 }
 let returnFromChapter=null, timer;
 function notify(text) { clearTimeout(timer); status.textContent=text; timer=setTimeout(()=>status.textContent='',4200); }
