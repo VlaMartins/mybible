@@ -105,9 +105,9 @@ async function runSearch(value) {
 }
 function reading() {
  const p=passage;
- return button(returnFromChapter==='temas'?'Voltar à coleção':returnFromChapter==='anotacoes'?'Voltar às anotações':'Voltar à busca','back','link back')+'<h1>'+esc(p.book)+' '+p.chapter+'</h1>'+
- (chapter?'<p class="muted">'+esc(chapter.translation)+'</p>'+chapter.verses.map(v=>'<p'+(v.number>=p.start&&v.number<=p.end?' class="highlight"':'')+'><sup>'+v.number+'</sup> '+esc(v.text)+'</p>').join(''):'<p class="muted">O texto da Bíblia Ave-Maria aguarda uma fonte autorizada.</p><div class="highlight"><h2>'+esc(reference(p))+'</h2><small>Resumo editorial · demonstração</small><p>'+esc(p.summary)+'</p></div>')+
- '<div class="actions">'+button(icon('bookmark')+'Salvar em um tema','save','primary','data-id="'+esc(p.id)+'"')+button('Copiar citação','copy','',p.text&&p.translation?'':'disabled')+'</div>';
+ return '<div class="chapter-breadcrumb" role="navigation" aria-label="Localização do capítulo">'+button(icon('home'),'home','home-link','aria-label="Voltar à página inicial" title="Início"')+'<span aria-hidden="true">›</span><span>Livros</span><span aria-hidden="true">›</span><span>'+esc(p.book)+'</span><span aria-hidden="true">›</span><span aria-current="page">Capítulo '+p.chapter+'</span></div><h1>'+esc(p.book)+' '+p.chapter+'</h1>'+
+ (chapter?'<p class="muted">'+esc(chapter.translation)+'</p><section class="chapter-text">'+chapter.verses.map(v=>'<p'+(v.number>=p.start&&v.number<=p.end?' class="highlight"':'')+'><sup>'+v.number+'</sup> '+esc(v.text)+'</p>').join('')+'</section>':'<p class="muted">O texto da Bíblia Ave-Maria aguarda uma fonte autorizada.</p><div class="highlight"><h2>'+esc(reference(p))+'</h2><small>Resumo editorial · demonstração</small><p>'+esc(p.summary)+'</p></div>')+
+ '<div class="actions">'+button(icon('bookmark')+'Salvar em uma coleção','save','primary','data-id="'+esc(p.id)+'"')+button('Copiar citação','copy','',p.text&&p.translation?'':'disabled')+'</div>';
 }
 function googleButton() {
  return button(authLoading?'Carregando…':'Continuar com Google','login','primary',authLoading?'disabled':'')+ (accountError?'<p class="error">'+esc(accountError)+'</p>':!account.configured?'<p class="muted">O login com Google aguarda configuração.</p>':'');
@@ -203,6 +203,7 @@ async function act(b) {
  const t=selectedTheme();
  const p=id?await getPassage(id):null;
  switch(action) {
+ case 'home': passage=null;chapter=null;query='';results=[];loadingSearch=false;searchError=false;navigate('buscar');render();window.scrollTo(0,0);focusHeading();break;
  case 'reset': searchVersion++;loadingSearch=false;query='';results=[];render();main.querySelector('input')?.focus();break;
  case 'clear-search': query='';results=[];searchError=false;render();main.querySelector('#query')?.focus();break;
  case 'suggest': if(sheet.open) sheet.close(); await runSearch(b.dataset.value);break;
