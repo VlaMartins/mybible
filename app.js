@@ -11,7 +11,7 @@ const themeToggle = document.querySelector('#theme-toggle');
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 const fontPreferenceKey = 'minha-biblia-font-size';
 
-const icons = {home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',search:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/>',folder:'<path d="M3 6h7l2 3h9v10H3z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',plus:'<path d="M5 12h14M12 5v14"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>'};
+const icons = {home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',search:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/>',folder:'<path d="M3 6h7l2 3h9v10H3z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',plus:'<path d="M5 12h14M12 5v14"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',moon:'<path d="M20.9 13A8.8 8.8 0 0 1 11 3.1 8.9 8.9 0 1 0 20.9 13Z"/>'};
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
 function applyTheme(theme,save=true) {
  const dark=theme==='dark';
