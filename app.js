@@ -168,7 +168,7 @@ function searchScreen() {
  const items=results.map(p=>'<article class="card"><h2>'+esc(reference(p))+'</h2>'+ (p.text&&p.translation?'<blockquote class="verse-preview">'+esc(p.text)+'</blockquote>':'')+'<small class="context-label">Resumo:</small><p class="context-text">'+esc(p.summary)+'</p><div class="actions">'+button('Ler capítulo','read','read-action','data-id="'+esc(p.id)+'"')+button(icon('bookmark')+'Salvar','save','save-action','data-id="'+esc(p.id)+'"')+'</div></article>').join('');
  const translation=results.find(item=>item.translation)?.translation;
  const credit=translation?'<p class="translation-credit">'+esc(translation)+'</p>':'';
- return '<h1>Resultados da pesquisa</h1>'+credit+form+'<section class="suggest" aria-live="polite"><div class="results-heading"><h2>Passagens encontradas</h2></div>'+(loadingSearch?'<p>Buscando passagens…</p>':searchError?empty('A pesquisa falhou. Tente novamente.'):items||empty('Nenhuma boa correspondência. Tente uma referência, um tema ou outras palavras.'))+'</section>';
+ return '<h1>Resultados da pesquisa para <span class="search-term">“'+esc(query)+'”</span></h1>'+credit+'<section class="suggest" aria-live="polite"><div class="results-heading"><h2>Passagens encontradas</h2>'+button('Nova busca','reset','link')+'</div>'+(loadingSearch?'<p>Buscando passagens…</p>':searchError?empty('A pesquisa falhou. Tente novamente.'):items||empty('Nenhuma boa correspondência. Tente uma referência, um tema ou outras palavras.'))+'</section>';
 }
 async function runSearch(value) {
  const clean=value.trim();
