@@ -77,7 +77,7 @@ function navigate(destination) {
 function route() {
  const next=location.hash.slice(1);
  const previous=tab;
- tab=navItems.some(item=>item[0]===next)?next:'buscar';
+ tab=[...navItems.map(item=>item[0]),'anotacoes','oracoes','santos'].includes(next)?next:'buscar';document.querySelector('#extra-menu')?.removeAttribute('open');
  render();
  if(previous && previous!==tab) {window.scrollTo(0,0);focusHeading();}
 }
@@ -85,7 +85,7 @@ function focusHeading() {main.querySelector('h1')?.focus({preventScroll:true});}
 window.addEventListener('hashchange',route);
 function render() {
  nav.innerHTML=navItems.map(([id,label,symbol])=>{const photo=id==='perfil'&&user&&safePhoto(user.user_metadata?.avatar_url)?'<img class="nav-avatar" src="'+esc(user.user_metadata.avatar_url)+'" alt="" referrerpolicy="no-referrer">':icon(symbol);return '<a href="#'+id+'" '+(id===tab?'aria-current="page"':'')+'>'+photo+label+'</a>';}).join('');
- main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():profileScreen();
+ main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():tab==='perfil'?profileScreen():tab==='anotacoes'?annotationsScreen():tab==='oracoes'?'<h1>Orações</h1><p class="lede">Este espaço está sendo preparado.</p>':tab==='santos'?'<h1>Santos</h1><p class="lede">Este espaço está sendo preparado.</p>':profileScreen();
  main.querySelector('h1')?.setAttribute('tabindex','-1');
 }
 function searchScreen() {
@@ -105,7 +105,7 @@ async function runSearch(value) {
 }
 function reading() {
  const p=passage;
- return button(returnFromChapter==='temas'?'Voltar ao tema':'Voltar à busca','back','link back')+'<h1>'+esc(p.book)+' '+p.chapter+'</h1>'+
+ return button(returnFromChapter==='temas'?'Voltar à coleção':returnFromChapter==='anotacoes'?'Voltar às anotações':'Voltar à busca','back','link back')+'<h1>'+esc(p.book)+' '+p.chapter+'</h1>'+
  (chapter?'<p class="muted">'+esc(chapter.translation)+'</p>'+chapter.verses.map(v=>'<p'+(v.number>=p.start&&v.number<=p.end?' class="highlight"':'')+'><sup>'+v.number+'</sup> '+esc(v.text)+'</p>').join(''):'<p class="muted">O texto da Bíblia Ave-Maria aguarda uma fonte autorizada.</p><div class="highlight"><h2>'+esc(reference(p))+'</h2><small>Resumo editorial · demonstração</small><p>'+esc(p.summary)+'</p></div>')+
  '<div class="actions">'+button(icon('bookmark')+'Salvar em um tema','save','primary','data-id="'+esc(p.id)+'"')+button('Copiar citação','copy','',p.text&&p.translation?'':'disabled')+'</div>';
 }
@@ -115,6 +115,11 @@ function googleButton() {
 function profileScreen() {
  return '<h1>Perfil</h1>'+(user?'<section class="empty">'+(safePhoto(user.user_metadata.avatar_url)?'<img alt="" class="avatar" referrerpolicy="no-referrer" src="'+esc(user.user_metadata.avatar_url)+'">':'')+'<h2>'+esc(user.user_metadata.full_name||'Minha conta')+'</h2><p>'+esc(user.email)+'</p><p class="muted">'+(userRole==='admin'?'Administrador do site.':'Seus temas e anotações são privados.')+'</p>'+button('Sair','logout','')+'</section>':'<p class="lede">Entre para guardar seus temas e anotações.</p>'+googleButton());
 }
+function annotationsScreen() {
+ if(!user) return '<h1>Anotações</h1><p class="lede">Entre para acessar suas anotações.</p>'+googleButton();
+ const items=themes.flatMap(theme=>theme.saved.filter(p=>p.note&&p.note.trim()).map(p=>({theme,p})));
+ return '<h1>Anotações</h1>'+(items.length?'<section class="annotation-list">'+items.map(({theme,p})=>'<article class="annotation-item"><div class="saved-passage-heading"><h2>'+button(esc(p.reference),'read','passage-reference','data-id="'+esc(p.passage_id)+'" aria-label="Abrir '+esc(p.reference)+'"')+'</h2><span class="collection-label">'+esc(theme.name)+'</span></div><p class="note">'+esc(p.note)+'</p><div class="actions">'+button('Editar anotação','note','link','data-id="'+esc(p.id)+'"')+'</div></article>').join('')+'</section>':empty('Suas anotações das passagens salvas aparecerão aqui.'));
+}
 function safePhoto(url) {
  try{return new URL(url).protocol==='https:';}catch{return false;}
 }
@@ -123,7 +128,7 @@ function themesScreen() {
  if(user&&selected) return button('Voltar às coleções','theme-back','link back')+'<h1>'+esc(selected.name)+'</h1><div class="actions">'+button('Renomear coleção','rename','')+button('Excluir coleção','delete','link')+'</div>'+
  (selected.saved.length?selected.saved.map(p=>'<article class="card"><h2>'+esc(p.reference)+'</h2>'+(p.note?'<small>Anotação pessoal</small><p class="note">'+esc(p.note)+'</p>':'<p class="muted">Sem anotação.</p>')+'<div class="actions">'+button('Ler capítulo','read','link','data-id="'+esc(p.passage_id)+'"')+button('Editar anotação','note','', 'data-id="'+esc(p.id)+'"')+button('Remover passagem','remove','link','data-id="'+esc(p.id)+'"')+'</div></article>').join(''):empty('Esta coleção ainda não tem passagens.'));
  const savedRows=user?themes.flatMap(theme=>theme.saved.map(p=>({theme,p}))):[];
- const savedSection=user?'<section class="saved-list"><h2>Passagens salvas</h2>'+(savedRows.length?'<ul class="saved-items">'+savedRows.map(({theme,p})=>'<li class="saved-passage"><div class="saved-passage-heading"><h3>'+button(esc(p.reference),'read','passage-reference','data-id="'+esc(p.passage_id)+'" aria-label="Abrir '+esc(p.reference)+'"')+'</h3><span class="collection-label">'+esc(theme.name)+button('×','remove','remove-saved','data-id="'+esc(p.id)+'" aria-label="Remover de '+esc(theme.name)+'" title="Remover desta coleção"')+'</span></div>'+(p.note?'<p class="note">'+esc(p.note)+'</p>':'')+'</li>').join('')+'</ul>':empty('As passagens que você salvar nas coleções aparecerão aqui.'))+'</section>':'';
+ const savedSection=user?'<section class="saved-list"><h2>Passagens salvas</h2>'+(savedRows.length?'<ul class="saved-items">'+savedRows.map(({theme,p})=>'<li class="saved-passage"><div class="saved-passage-heading"><h3>'+button(esc(p.reference),'read','passage-reference','data-id="'+esc(p.passage_id)+'" aria-label="Abrir '+esc(p.reference)+'"')+'</h3><span class="collection-label">'+esc(theme.name)+button('×','remove','remove-saved','data-id="'+esc(p.id)+'" aria-label="Remover de '+esc(theme.name)+'" title="Remover desta coleção"')+'</span></div>'+'</li>').join('')+'</ul>':empty('As passagens que você salvar nas coleções aparecerão aqui.'))+'</section>':'';
  return '<div class="heading"><h1>Minhas Coleções</h1>'+button(icon('plus'),'create','primary','aria-label="Criar coleção"')+'</div>'+
  (!user?'<p class="muted">Entre para criar coleções e guardar suas passagens.</p>'+googleButton():(themes.length?'<div class="collection-list">'+themes.map(t=>button(icon('folder')+'<span>'+esc(t.name)+'<small>'+t.saved.length+' '+(t.saved.length===1?'passagem':'passagens')+'</small></span><span aria-hidden="true" style="flex:0">›</span>','theme','folder','data-id="'+esc(t.id)+'"')).join('')+'</div>':'<div class="empty"><p>Crie sua primeira coleção para organizar suas passagens.</p>'+button('Criar coleção','create','primary')+'</div>')+savedSection);
 }
@@ -202,7 +207,7 @@ async function act(b) {
  case 'history': {const found=await search(b.dataset.value);if(found[0])await read(found[0],'buscar');else notify('Não foi possível reabrir essa passagem.');break;}
  case 'clear-history': recentSearches=[];try{localStorage.removeItem(searchHistoryKey);}catch{}render();notify('Histórico de pesquisas limpo.');break;
  case 'read': await read(p,tab);break;
- case 'back': passage=null;if(returnFromChapter==='temas') navigate('temas');render();focusHeading();break;
+ case 'back': passage=null;navigate(returnFromChapter==='temas'?'temas':returnFromChapter==='anotacoes'?'anotacoes':'buscar');render();focusHeading();break;
  case 'copy': if(passage?.text&&passage.translation){await navigator.clipboard.writeText(passage.text+' — '+reference(passage)+' · '+passage.translation);notify('Citação copiada.');}break;
  case 'save': if(p){if(!user) pending({type:'save',id,query,reading:!!passage});else saveDialog({p,selected:new Set(),note:''});}break;
  case 'theme': themeId=id;render();focusHeading();break;
@@ -217,7 +222,8 @@ async function act(b) {
  case 'delete': if(t) dialog('Excluir tema','<p>Excluir <strong>'+esc(t.name)+'</strong> remove sua organização e as anotações deste tema. Sua conta e os registros de outros temas serão preservados.</p>',async()=>{await account.deleteTheme(t.id);themeId=null;await refresh();sheet.close();notify('Tema excluído.');},'Excluir tema');break;
  case 'remove': dialog('Remover passagem','<p>A passagem e a anotação serão removidas deste tema. Outros temas serão preservados.</p>',async()=>{await account.removePassage(id);await refresh();sheet.close();notify('Passagem removida.');},'Remover passagem');break;
  case 'note': {
-  const saved=t?.saved.find(v=>v.id===id);
+  const noteOwner=themes.find(theme=>theme.saved.some(v=>v.id===id));
+  const saved=noteOwner?.saved.find(v=>v.id===id);
   if(saved) dialog('Editar anotação','<label for="edit-note">Anotação pessoal</label><textarea id="edit-note" name="note" maxlength="10000">'+esc(saved.note)+'</textarea>',async data=>{await account.updateNote(id,data.get('note').trim());await refresh();sheet.close();notify('Anotação atualizada.');});
   break;
  }
