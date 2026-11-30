@@ -42,3 +42,6 @@ export async function search(query) {
  return [...new Map([...curated,...exact].map(p=>[p.id,p])).values()].slice(0,12);
 }
 export const getChapter = async p => p.bookId ? (await loadBible()).getChapter(p) : null;
+export const listBibleBooks = async () => (await loadBible()).listBooks();
+export const getBibleBook = async bookId => (await loadBible()).getBook(bookId);
+export const listBibleChapters = async bookId => (await loadBible()).listChapters(bookId);
