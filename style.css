@@ -64,3 +64,5 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}.boo
 .home-testaments input{margin:8px 0 12px}
 
 .search-term{overflow-wrap:anywhere}
+
+@media(min-width:901px){main{width:70vw;max-width:1360px;padding-inline:clamp(32px,4vw,72px)}}
