@@ -77,7 +77,7 @@ function navigate(destination) {
 function route() {
  const next=location.hash.slice(1);
  const previous=tab;
- tab=[...navItems.map(item=>item[0]),'anotacoes','oracoes','santos'].includes(next)?next:'buscar';document.querySelector('#extra-menu')?.removeAttribute('open');
+ tab=[...navItems.map(item=>item[0]),'sugestoes','anotacoes','oracoes','santos'].includes(next)?next:'buscar';document.querySelector('#extra-menu')?.removeAttribute('open');
  render();
  if(previous && previous!==tab) {window.scrollTo(0,0);focusHeading();}
 }
@@ -85,12 +85,12 @@ function focusHeading() {main.querySelector('h1')?.focus({preventScroll:true});}
 window.addEventListener('hashchange',route);
 function render() {
  nav.innerHTML=navItems.map(([id,label,symbol])=>{const photo=id==='perfil'&&user&&safePhoto(user.user_metadata?.avatar_url)?'<img class="nav-avatar" src="'+esc(user.user_metadata.avatar_url)+'" alt="" referrerpolicy="no-referrer">':icon(symbol);return '<a href="#'+id+'" '+(id===tab?'aria-current="page"':'')+'>'+photo+label+'</a>';}).join('');
- main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():tab==='perfil'?profileScreen():tab==='anotacoes'?annotationsScreen():tab==='oracoes'?'<h1>Orações</h1><p class="lede">Este espaço está sendo preparado.</p>':tab==='santos'?'<h1>Santos</h1><p class="lede">Este espaço está sendo preparado.</p>':profileScreen();
+ main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():tab==='perfil'?profileScreen():tab==='sugestoes'?suggestionsScreen():tab==='anotacoes'?annotationsScreen():tab==='oracoes'?'<h1>Orações</h1><p class="lede">Este espaço está sendo preparado.</p>':tab==='santos'?'<h1>Santos</h1><p class="lede">Este espaço está sendo preparado.</p>':profileScreen();
  main.querySelector('h1')?.setAttribute('tabindex','-1');
 }
 function searchScreen() {
  const form='<form id="search" class="searchform"><label class="sr-only" for="query">'+(query?'Refinar ou iniciar outra busca':'Palavras, tema ou referência')+'</label><div class="searchbox">'+icon('search')+'<input id="query" name="query" type="search" maxlength="280" placeholder="Ex.: a verdade vos libertará ou João 3,16" value="'+esc(query)+'" required>'+(query?button('×','clear-search','clear-search','aria-label="Limpar campo de busca" title="Limpar busca"'):'')+'</div><button class="primary wide">Buscar</button></form>';
- if (!query) return '<h1>Encontre uma passagem</h1><p class="lede">Busque por palavras, referência, tema ou situação.</p>'+form+historySection()+'<div class="suggest"><p class="muted">Sugestões</p><div class="chips">'+suggestions.slice(0,3).map(item=>button(item.label,'suggest','', 'data-value="'+esc(item.value)+'"')).join('')+'</div>'+button('Ver mais sugestões','suggest-more','link')+'</div>';
+ if (!query) return '<h1>Encontre uma passagem</h1><p class="lede">Busque por palavras, referência, tema ou situação.</p>'+form+historySection();
  const items=results.map(p=>'<article class="card"><h2>'+esc(reference(p))+'</h2>'+ (p.text&&p.translation?'<blockquote>'+esc(p.text)+'</blockquote><p class="muted">'+esc(p.translation)+'</p>':'')+'<small>Resumo do contexto'+(p.text&&p.translation?'':' · demonstração')+'</small><p>'+esc(p.summary)+'</p><div class="actions">'+button('Ler capítulo','read','link','data-id="'+esc(p.id)+'"')+button(icon('bookmark')+'Salvar em um tema','save','primary','data-id="'+esc(p.id)+'"')+'</div></article>').join('');
  return '<h1>Resultados da pesquisa</h1>'+form+'<section class="suggest" aria-live="polite"><div class="results-heading"><h2>Passagens encontradas</h2>'+button(icon('search')+'Nova pesquisa','reset','new-search')+'</div>'+(loadingSearch?'<p>Buscando passagens…</p>':searchError?empty('A pesquisa falhou. Tente novamente.'):items||empty('Nenhuma boa correspondência. Tente uma referência, um tema ou outras palavras.'))+'</section>';
 }
@@ -114,6 +114,9 @@ function googleButton() {
 }
 function profileScreen() {
  return '<h1>Perfil</h1>'+(user?'<section class="empty">'+(safePhoto(user.user_metadata.avatar_url)?'<img alt="" class="avatar" referrerpolicy="no-referrer" src="'+esc(user.user_metadata.avatar_url)+'">':'')+'<h2>'+esc(user.user_metadata.full_name||'Minha conta')+'</h2><p>'+esc(user.email)+'</p><p class="muted">'+(userRole==='admin'?'Administrador do site.':'Seus temas e anotações são privados.')+'</p>'+button('Sair','logout','')+'</section>':'<p class="lede">Entre para guardar seus temas e anotações.</p>'+googleButton());
+}
+function suggestionsScreen() {
+ return '<h1>Sugestões</h1><p class="lede">Escolha um tema para encontrar passagens relacionadas.</p><div class="chips suggestion-list">'+suggestions.map(item=>button(item.label,'suggest','', 'data-value="'+esc(item.value)+'"')).join('')+'</div>';
 }
 function annotationsScreen() {
  if(!user) return '<h1>Anotações</h1><p class="lede">Entre para acessar suas anotações.</p>'+googleButton();
