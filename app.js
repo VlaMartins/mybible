@@ -189,13 +189,15 @@ function chapterArrowNav(p) {
  if(!chapterOnly||!chapterCount)return '';
  const before=p.chapter<=1?'disabled':'';
  const after=p.chapter>=chapterCount?'disabled':'';
- return '<div class="chapter-arrow-nav" aria-label="Navegação entre capítulos">'+button('←','previous-chapter','chapter-arrow','aria-label="Capítulo anterior" title="Capítulo anterior" '+before)+'<span>Capítulo '+p.chapter+' de '+chapterCount+'</span>'+button('→','next-chapter','chapter-arrow','aria-label="Próximo capítulo" title="Próximo capítulo" '+after)+'</div>';
+ const left='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+ const right='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+ return '<div class="chapter-arrow-nav" aria-label="Navegação entre capítulos">'+button(left,'previous-chapter','chapter-arrow','aria-label="Capítulo anterior" title="Capítulo anterior" '+before)+button(right,'next-chapter','chapter-arrow','aria-label="Próximo capítulo" title="Próximo capítulo" '+after)+'</div>';
 }
 function reading() {
  const p=passage;
  return bookBreadcrumb({id:p.bookId,name:p.book},p.chapter)+'<div class="chapter-heading-row"><h1>'+esc(p.book)+' '+p.chapter+'</h1>'+chapterArrowNav(p)+'</div>'+
  (chapter?'<p class="translation-credit">'+esc(chapter.translation)+'</p>'+(chapterOnly?'<p class="chapter-swipe-hint">Deslize para a direita ou esquerda para mudar de capítulo.</p>':'')+'<section class="chapter-text">'+chapter.verses.map(v=>(v.heading?'<h2 class="passage-heading">'+esc(v.heading)+'</h2>':'')+'<p class="chapter-verse'+(!chapterOnly&&v.number>=p.start&&v.number<=p.end?' highlight':'')+'"><button type="button" class="verse-select" data-action="toggle-verse" data-verse="'+v.number+'" aria-pressed="'+String(selectedVerses.has(v.number))+'"><sup>'+v.number+'</sup> '+esc(v.text)+'</button></p>').join('')+'</section>'+(selectedVerses.size?'<div class="verse-selection-actions"><span>'+selectedVerses.size+' '+(selectedVerses.size===1?'versículo selecionado':'versículos selecionados')+'</span>'+button(icon('bookmark')+'Salvar','save-selection','save-action')+button('Limpar seleção','clear-verse-selection','link')+'</div>':''):'<p class="muted">O texto da Bíblia Ave-Maria aguarda uma fonte autorizada.</p><div class="highlight"><h2>'+esc(reference(p))+'</h2><small>Resumo editorial · demonstração</small><p>'+esc(p.summary)+'</p></div>')+
- '<div class="actions">'+button(icon('bookmark')+'Salvar','save','save-action','data-id="'+esc(p.id)+'"')+button('Copiar citação','copy','',p.text&&p.translation?'':'disabled')+'</div>'+(chapterOnly?chapterArrowNav(p):'');
+ '<div class="actions">'+button(icon('bookmark')+'Salvar','save','save-action','data-id="'+esc(p.id)+'"')+button('Copiar citação','copy','',p.text&&p.translation?'':'disabled')+'</div>';
 }
 function googleButton() {
  return button(authLoading?'Carregando…':'Continuar com Google','login','primary',authLoading?'disabled':'')+ (accountError?'<p class="error">'+esc(accountError)+'</p>':!account.configured?'<p class="muted">O login com Google aguarda configuração.</p>':'');
