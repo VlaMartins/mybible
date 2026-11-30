@@ -7,10 +7,24 @@ const nav = document.querySelector('nav');
 const fontScaleLabel = document.querySelector('#font-scale-label');
 const fontDecrease = document.querySelector('#font-decrease');
 const fontIncrease = document.querySelector('#font-increase');
+const themeToggle = document.querySelector('#theme-toggle');
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 const fontPreferenceKey = 'minha-biblia-font-size';
 
 const icons = {home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',search:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/>',folder:'<path d="M3 6h7l2 3h9v10H3z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',plus:'<path d="M5 12h14M12 5v14"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>'};
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
+function applyTheme(theme,save=true) {
+ const dark=theme==='dark';
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ themeToggle.innerHTML=icon(dark?'sun':'moon');
+ themeToggle.setAttribute('aria-label',dark?'Ativar tema claro':'Ativar tema escuro');
+ themeToggle.title=dark?'Ativar tema claro':'Ativar tema escuro';
+ themeToggle.setAttribute('aria-pressed',String(dark));
+ themeColorMeta.content=dark?'#111827':'#ffffff';
+ if(save) try {localStorage.setItem('minha-biblia-theme',dark?'dark':'light');} catch {}
+}
+applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light',false);
+themeToggle.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 const esc = value => String(value??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button = (label,action,cls='link',extra='') => '<button type="button" class="'+cls+'" data-action="'+action+'" '+extra+'>'+label+'</button>';
 const empty = text => '<div class="empty"><p>'+text+'</p></div>';
