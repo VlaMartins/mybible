@@ -290,7 +290,7 @@ async function act(b) {
  case 'reload-books': catalogError=false;loadBookCatalog();break;
  case 'reset': searchVersion++;loadingSearch=false;query='';results=[];render();main.querySelector('input')?.focus();break;
  case 'clear-search': query='';results=[];searchError=false;render();main.querySelector('#query')?.focus();break;
- case 'suggest': if(sheet.open) sheet.close(); await runSearch(b.dataset.value);break;
+ case 'suggest': if(sheet.open) sheet.close();passage=null;chapter=null;chapterOnly=false;tab='buscar';navigate('buscar');await runSearch(b.dataset.value);break;
  case 'suggest-more': dialog('Sugestões de pesquisa','<div class="chips">'+suggestions.map(item=>button(item.label,'suggest','', 'data-value="'+esc(item.value)+'"')).join('')+'</div>');break;
  case 'history': {const found=await search(b.dataset.value);if(found[0])await read(found[0],'buscar');else notify('Não foi possível reabrir essa passagem.');break;}
  case 'clear-history': recentSearches=[];try{localStorage.removeItem(searchHistoryKey);}catch{}render();notify('Histórico de pesquisas limpo.');break;
