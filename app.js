@@ -50,7 +50,7 @@ const suggestions = [
 ];
 
 let tab, query='', results=[], loadingSearch=false, searchVersion=0, searchError=false, passage=null, chapter=null, themeId=null, user=null, userRole='user', themes=[], accountError='', authLoading=account.configured;
-const searchHistoryKey='minha-biblia-search-history';
+const searchHistoryKey='minha-biblia-passage-history-v2';
 const searchKey=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function loadSearchHistory() {
  try {
@@ -66,7 +66,7 @@ function rememberSearch(value) {
  try {localStorage.setItem(searchHistoryKey,JSON.stringify(recentSearches));} catch {}
 }
 function historySection() {
- return '<section class="recent-searches" aria-label="Pesquisas recentes"><div class="recent-heading"><div><h2>Pesquisas recentes</h2><small>Neste dispositivo · até 5 buscas</small></div>'+(recentSearches.length?button('Limpar histórico','clear-history','link'):'')+'</div>'+(recentSearches.length?'<div class="chips">'+recentSearches.map(item=>button(esc(item),'history','', 'data-value="'+esc(item)+'"')).join('')+'</div>':'<p class="muted">Suas próximas pesquisas aparecerão aqui.</p>')+'</section>';
+ return '<section class="recent-searches" aria-label="Pesquisas recentes"><div class="recent-heading"><div><h2>Passagens acessadas</h2><small>Últimas 5 · neste dispositivo</small></div>'+(recentSearches.length?button('Limpar histórico','clear-history','link'):'')+'</div>'+(recentSearches.length?'<div class="chips">'+recentSearches.map(item=>button(esc(item),'history','', 'data-value="'+esc(item)+'"')).join('')+'</div>':'<p class="muted">Suas próximas pesquisas aparecerão aqui.</p>')+'</section>';
 }
 let returnFromChapter=null, timer;
 function notify(text) { clearTimeout(timer); status.textContent=text; timer=setTimeout(()=>status.textContent='',4200); }
@@ -98,7 +98,7 @@ async function runSearch(value) {
  const clean=value.trim();
  if(!clean) return;
  const version=++searchVersion;
- passage=null; query=clean; rememberSearch(clean); results=[]; searchError=false; loadingSearch=true; render();
+ passage=null; query=clean; results=[]; searchError=false; loadingSearch=true; render();
  try { const found=await search(clean); if(version===searchVersion) results=found; }
  catch { if(version===searchVersion) searchError=true; }
  finally { if(version===searchVersion){loadingSearch=false;render();focusHeading();} }
@@ -185,7 +185,7 @@ function saveDialog(current) {
 }
 async function read(p,from) {
  if(!p) {notify('Esta passagem não está na base atual.');return;}
- returnFromChapter=from;chapter=null;passage=p;navigate('buscar');render();window.scrollTo(0,0);focusHeading();
+ returnFromChapter=from;chapter=null;passage=p;rememberSearch(reference(p));navigate('buscar');render();window.scrollTo(0,0);focusHeading();
  try {const loaded=await getChapter(p);if(passage===p&&loaded){chapter=loaded;render();}}
  catch {notify('Não foi possível carregar o capítulo.');}
 }
@@ -199,7 +199,7 @@ async function act(b) {
  case 'clear-search': query='';results=[];searchError=false;render();main.querySelector('#query')?.focus();break;
  case 'suggest': if(sheet.open) sheet.close(); await runSearch(b.dataset.value);break;
  case 'suggest-more': dialog('Sugestões de pesquisa','<div class="chips">'+suggestions.map(item=>button(item.label,'suggest','', 'data-value="'+esc(item.value)+'"')).join('')+'</div>');break;
- case 'history': await runSearch(b.dataset.value);break;
+ case 'history': {const found=await search(b.dataset.value);if(found[0])await read(found[0],'buscar');else notify('Não foi possível reabrir essa passagem.');break;}
  case 'clear-history': recentSearches=[];try{localStorage.removeItem(searchHistoryKey);}catch{}render();notify('Histórico de pesquisas limpo.');break;
  case 'read': await read(p,tab);break;
  case 'back': passage=null;if(returnFromChapter==='temas') navigate('temas');render();focusHeading();break;
