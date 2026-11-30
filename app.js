@@ -117,7 +117,7 @@ function render() {
  main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():tab==='perfil'?profileScreen():tab==='sugestoes'?suggestionsScreen():tab==='anotacoes'?annotationsScreen():tab==='livros'?(bookCatalog?booksScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando os livros…</p>'):tab==='livro'?(bookCatalog?bookScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando…</p>'):tab==='capitulo'?(chapterIsReady?reading():'<h1>Carregando capítulo…</h1>'):tab==='oracoes'?'<h1>Orações</h1><p class="lede">Este espaço está sendo preparado.</p>':tab==='santos'?'<h1>Santos</h1><p class="lede">Este espaço está sendo preparado.</p>':profileScreen();
  main.querySelector('h1')?.setAttribute('tabindex','-1');
  main.querySelectorAll('button[data-action]').forEach(b=>b.addEventListener('click',()=>{if(!b.disabled)act(b).catch(()=>notify('Não foi possível concluir. Tente novamente.'));}));
- if((tab==='livros'||tab==='livro')&&!bookCatalog&&!catalogLoading&&!catalogError)loadBookCatalog();
+ if((tab==='livros'||tab==='livro'||(tab==='buscar'&&!query))&&!bookCatalog&&!catalogLoading&&!catalogError)loadBookCatalog();
  if(tab==='capitulo'&&!chapterIsReady)loadRequestedChapter();
 }
 function bookBreadcrumb(book=null,chapterNumber=null) {
@@ -139,7 +139,7 @@ async function loadBookCatalog() {
  catalogLoading=true;catalogError=false;
  try {bookCatalog=await listBibleBooks();}
  catch {catalogError=true;notify('Não foi possível carregar a lista de livros.');}
- finally {catalogLoading=false;if(tab==='livros'||tab==='livro')render();populateMenuBooks();}
+ finally {catalogLoading=false;if(tab==='livros'||tab==='livro'||(tab==='buscar'&&!query))render();populateMenuBooks();}
 }
 
 async function loadRequestedChapter() {
@@ -156,9 +156,15 @@ async function loadRequestedChapter() {
  }catch {main.innerHTML='<h1>Não foi possível abrir o capítulo</h1><p class="muted">Tente novamente em instantes.</p>';}
  finally {chapterLoadKey='';}
 }
+function homeBooksSection() {
+ if(!bookCatalog) return '<section class="home-testaments"><h2>Livros da Bíblia</h2><p class="muted">'+(catalogError?'Não foi possível carregar os livros.':'Carregando livros…')+'</p></section>';
+ const oldBooks=bookCatalog.slice(0,46),newBooks=bookCatalog.slice(46);
+ const list=items=>'<div class="book-grid">'+items.map(book=>'<a class="book-link" href="#livro-'+esc(book.id)+'">'+esc(book.name)+'</a>').join('')+'</div>';
+ return '<section class="home-testaments" aria-label="Livros da Bíblia"><h2>Livros da Bíblia</h2><div class="testament-groups"><details class="book-testament"><summary>Antigo Testamento <small>'+oldBooks.length+' livros</small></summary>'+list(oldBooks)+'</details><details class="book-testament"><summary>Novo Testamento <small>'+newBooks.length+' livros</small></summary>'+list(newBooks)+'</details></div></section>';
+}
 function searchScreen() {
  const form='<form id="search" class="searchform"><label class="sr-only" for="query">'+(query?'Refinar ou iniciar outra busca':'Palavras, tema ou referência')+'</label><div class="searchbox">'+icon('search')+'<input id="query" name="query" type="search" maxlength="280" placeholder="Ex.: a verdade vos libertará ou João 3,16" value="'+esc(query)+'" required>'+'</div><div class="search-actions'+(query?' has-return':'')+'"><button class="primary search-submit">'+icon('search')+'Buscar</button>'+(query?'<a class="themes-return" href="#sugestoes">Temas sugeridos</a>':'')+'</div></form>';
- if (!query) return '<h1>Encontre uma passagem</h1><p class="lede">Busque por palavras, referência, tema ou situação.</p>'+form+historySection();
+ if (!query) return '<h1>Encontre uma passagem</h1><p class="lede">Busque por palavras, referência, tema ou situação.</p>'+form+historySection()+homeBooksSection();
  const items=results.map(p=>'<article class="card"><h2>'+esc(reference(p))+'</h2>'+ (p.text&&p.translation?'<blockquote>'+esc(p.text)+'</blockquote><p class="translation-credit">'+esc(p.translation)+'</p>':'')+'<small class="context-label">Resumo do contexto</small><p class="context-text">'+esc(p.summary)+'</p><div class="actions">'+button('Ler capítulo','read','link','data-id="'+esc(p.id)+'"')+button(icon('bookmark')+'Salvar','save','save-action','data-id="'+esc(p.id)+'"')+'</div></article>').join('');
  return '<h1>Resultados da pesquisa</h1>'+form+'<section class="suggest" aria-live="polite"><div class="results-heading"><h2>Passagens encontradas</h2></div>'+(loadingSearch?'<p>Buscando passagens…</p>':searchError?empty('A pesquisa falhou. Tente novamente.'):items||empty('Nenhuma boa correspondência. Tente uma referência, um tema ou outras palavras.'))+'</section>';
 }
