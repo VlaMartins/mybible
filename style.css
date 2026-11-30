@@ -108,3 +108,6 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}.boo
 .chapter-actions{display:flex;flex-wrap:nowrap;align-items:stretch;gap:10px;margin-top:18px}
 .chapter-actions>button{flex:1 1 0;min-width:0;min-height:48px;white-space:nowrap}
 @media(max-width:380px){.chapter-actions{gap:7px}.chapter-actions>button{padding-inline:8px;font-size:.86rem;gap:5px}}
+
+.chapter-actions>.copy-action{background:var(--field);border:1px solid var(--line);color:var(--muted);font-weight:500}
+.chapter-actions>.copy-action:hover{background:var(--pale);color:var(--dark)}
