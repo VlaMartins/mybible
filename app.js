@@ -288,6 +288,13 @@ async function act(b) {
  }
 }
 document.addEventListener('click',event=>{
+ const brand=event.target.closest('.brand');
+ if(brand){
+  event.preventDefault();
+  passage=null;chapter=null;chapterOnly=false;query='';results=[];loadingSearch=false;searchError=false;
+  navigate('buscar');render();window.scrollTo(0,0);main.querySelector('#query')?.focus();
+  return;
+ }
  const b=event.target.closest('button[data-action]');
  if(b&&!b.disabled) act(b).catch(()=>notify('Não foi possível concluir. Tente novamente.'));
 });
