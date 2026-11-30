@@ -68,7 +68,7 @@ const suggestions = [
  {label:'Consolo no sofrimento',value:'consolo sofrimento'}
 ];
 
-let tab, query='', results=[], loadingSearch=false, searchVersion=0, searchError=false, passage=null, chapter=null, chapterOnly=false, selectedBookId=null, selectedChapterNumber=null, bookCatalog=null, catalogLoading=false, catalogError=false, chapterLoadKey='', themeId=null, user=null, userRole='user', themes=[], accountError='', authLoading=account.configured;
+let tab, query='', results=[], loadingSearch=false, searchVersion=0, searchError=false, passage=null, chapter=null, chapterOnly=false, selectedVerses=new Set(), selectedBookId=null, selectedChapterNumber=null, bookCatalog=null, catalogLoading=false, catalogError=false, chapterLoadKey='', themeId=null, user=null, userRole='user', themes=[], accountError='', authLoading=account.configured;
 const searchHistoryKey='minha-biblia-passage-history-v2';
 const searchKey=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function loadSearchHistory() {
@@ -147,7 +147,7 @@ async function loadRequestedChapter() {
   if(!book||!loaded?.verses?.length){main.innerHTML='<h1>Capítulo não encontrado</h1><p class="muted">Escolha outro capítulo.</p>';return;}
   const first=loaded.verses[0].number,last=loaded.verses.at(-1).number;
   passage={id:'matos:'+book.id+':'+selectedChapterNumber+':'+first+':'+last,book:book.name,bookId:book.id,chapter:selectedChapterNumber,start:first,end:last,text:loaded.verses.map(v=>v.text).join(' '),translation:loaded.translation};
-  chapter=loaded;chapterOnly=true;returnFromChapter='livro';render();
+  chapter=loaded;chapterOnly=true;selectedVerses.clear();returnFromChapter='livro';render();
  }catch {main.innerHTML='<h1>Não foi possível abrir o capítulo</h1><p class="muted">Tente novamente em instantes.</p>';}
  finally {chapterLoadKey='';}
 }
@@ -169,8 +169,8 @@ async function runSearch(value) {
 function reading() {
  const p=passage;
  return bookBreadcrumb({id:p.bookId,name:p.book},p.chapter)+'<h1>'+esc(p.book)+' '+p.chapter+'</h1>'+
- (chapter?'<p class="muted">'+esc(chapter.translation)+'</p><section class="chapter-text">'+chapter.verses.map(v=>(v.heading?'<h2 class="passage-heading">'+esc(v.heading)+'</h2>':'')+'<p'+(!chapterOnly&&v.number>=p.start&&v.number<=p.end?' class="highlight"':'')+'><sup>'+v.number+'</sup> '+esc(v.text)+'</p>').join('')+'</section>':'<p class="muted">O texto da Bíblia Ave-Maria aguarda uma fonte autorizada.</p><div class="highlight"><h2>'+esc(reference(p))+'</h2><small>Resumo editorial · demonstração</small><p>'+esc(p.summary)+'</p></div>')+
- '<div class="actions">'+button(icon('bookmark')+'Salvar em uma coleção','save','primary','data-id="'+esc(p.id)+'"')+button('Copiar citação','copy','',p.text&&p.translation?'':'disabled')+'</div>';
+ (chapter?'<p class="muted">'+esc(chapter.translation)+'</p><section class="chapter-text">'+chapter.verses.map(v=>(v.heading?'<h2 class="passage-heading">'+esc(v.heading)+'</h2>':'')+'<p class="chapter-verse'+(!chapterOnly&&v.number>=p.start&&v.number<=p.end?' highlight':'')+'"><button type="button" class="verse-select" data-action="toggle-verse" data-verse="'+v.number+'" aria-pressed="'+String(selectedVerses.has(v.number))+'"><sup>'+v.number+'</sup> '+esc(v.text)+'</button></p>').join('')+'</section>'+(selectedVerses.size?'<div class="verse-selection-actions"><span>'+selectedVerses.size+' '+(selectedVerses.size===1?'versículo selecionado':'versículos selecionados')+'</span>'+button(icon('bookmark')+'Salvar seleção em uma coleção','save-selection','primary')+button('Limpar seleção','clear-verse-selection','link')+'</div>':''):'<p class="muted">O texto da Bíblia Ave-Maria aguarda uma fonte autorizada.</p><div class="highlight"><h2>'+esc(reference(p))+'</h2><small>Resumo editorial · demonstração</small><p>'+esc(p.summary)+'</p></div>')+
+ '<div class="actions">'+button(icon('bookmark')+'Salvar passagem em uma coleção','save','primary','data-id="'+esc(p.id)+'"')+button('Copiar citação','copy','',p.text&&p.translation?'':'disabled')+'</div>';
 }
 function googleButton() {
  return button(authLoading?'Carregando…':'Continuar com Google','login','primary',authLoading?'disabled':'')+ (accountError?'<p class="error">'+esc(accountError)+'</p>':!account.configured?'<p class="muted">O login com Google aguarda configuração.</p>':'');
@@ -247,22 +247,35 @@ let draft;
 function saveDialog(current) {
  draft=current;
  sheet.oncancel=null;
- const p=draft.p;
+ const passages=draft.passages?.length?draft.passages:[draft.p];
+ const references=passages.map(reference).join('; ');
  const checks=themes.map(t=>{
-  const exists=t.saved.some(v=>v.passage_id===p.id);
-  return '<label class="check"><input type="checkbox" name="theme" value="'+esc(t.id)+'" '+(exists?'checked disabled':draft.selected.has(t.id)?'checked':'')+'> '+esc(t.name)+(exists?' · já salva':'')+'</label>';
+  const existingCount=passages.filter(p=>t.saved.some(v=>v.passage_id===p.id)).length;
+  const alreadyAll=existingCount===passages.length;
+  const checked=alreadyAll||draft.selected.has(t.id)||existingCount>0;
+  return '<label class="check"><input type="checkbox" name="theme" value="'+esc(t.id)+'" '+(checked?'checked ':'')+(alreadyAll?'disabled':'')+'>'+esc(t.name)+(alreadyAll?' · já salva':existingCount?' · parte já salva':'')+'</label>';
  }).join('');
- dialog('Salvar em um tema','<p class="muted">'+esc(reference(p))+'</p><div>'+checks+'</div>'+button('Criar novo tema','create-in-save','link')+'<div><label for="personal-note">Anotação pessoal (opcional)</label><textarea id="personal-note" name="note" maxlength="10000">'+esc(draft.note)+'</textarea></div>',async data=>{
+ dialog('Salvar em uma coleção','<p class="muted">'+esc(references)+'</p><div>'+checks+'</div>'+button('Criar nova coleção','create-in-save','link')+'<div><label for="personal-note">Anotação pessoal (opcional)</label><textarea id="personal-note" name="note" maxlength="10000">'+esc(draft.note||'')+'</textarea></div>',async data=>{
   const selected=data.getAll('theme');
-  if(!selected.length) throw formError('Selecione pelo menos um tema novo para esta passagem.');
-  await account.savePassage(selected.map(theme=>({theme_id:theme,passage_id:p.id,reference:reference(p),note:data.get('note').trim()})));
+  if(!selected.length) throw formError('Selecione pelo menos uma coleção nova para esta passagem.');
+  await account.savePassage(selected.flatMap(theme=>passages.map(p=>({theme_id:theme,passage_id:p.id,reference:reference(p),note:data.get('note').trim()}))));
+  selectedVerses.clear();
   await refresh();
-  sheet.close();notify('Passagem salva.');
+  sheet.close();notify('Passagem salva na coleção.');
+ });
+}
+function selectedVersePassages(){
+ if(!chapter||!passage||!selectedVerses.size)return [];
+ const sorted=[...selectedVerses].sort((a,b)=>a-b),groups=[];
+ for(const number of sorted){const last=groups.at(-1);if(last&&number===last.end+1)last.end=number;else groups.push({start:number,end:number});}
+ return groups.map(group=>{
+  const verses=chapter.verses.filter(v=>v.number>=group.start&&v.number<=group.end);
+  return {id:'matos:'+passage.bookId+':'+passage.chapter+':'+group.start+':'+group.end,book:passage.book,bookId:passage.bookId,chapter:passage.chapter,start:group.start,end:group.end,text:verses.map(v=>v.text).join(' '),translation:chapter.translation};
  });
 }
 async function read(p,from) {
  if(!p) {notify('Esta passagem não está na base atual.');return;}
- returnFromChapter=from;chapter=null;chapterOnly=false;passage=p;rememberSearch(reference(p));navigate('buscar');render();window.scrollTo(0,0);focusHeading();
+ returnFromChapter=from;chapter=null;chapterOnly=false;selectedVerses.clear();passage=p;rememberSearch(reference(p));navigate('buscar');render();window.scrollTo(0,0);focusHeading();
  try {const loaded=await getChapter(p);if(passage===p&&loaded){chapter=loaded;render();}}
  catch {notify('Não foi possível carregar o capítulo.');}
 }
@@ -284,6 +297,9 @@ async function act(b) {
  case 'back': passage=null;navigate(returnFromChapter==='temas'?'temas':returnFromChapter==='anotacoes'?'anotacoes':'buscar');render();focusHeading();break;
  case 'copy': if(passage?.text&&passage.translation){await navigator.clipboard.writeText(passage.text+' — '+reference(passage)+' · '+passage.translation);notify('Citação copiada.');}break;
  case 'save': if(p){if(!user) pending({type:'save',id,query,reading:!!passage});else saveDialog({p,selected:new Set(),note:''});}break;
+ case 'toggle-verse': {const number=Number(b.dataset.verse);if(selectedVerses.has(number))selectedVerses.delete(number);else selectedVerses.add(number);render();main.querySelector('[data-action="toggle-verse"][data-verse="'+number+'"]').focus({preventScroll:true});break;}
+ case 'clear-verse-selection': selectedVerses.clear();render();break;
+ case 'save-selection': {const passages=selectedVersePassages();if(!passages.length)break;if(!user)pending({type:'save-selection',ids:passages.map(item=>item.id),query});else saveDialog({passages,selected:new Set(),note:''});break;}
  case 'theme': themeId=id;render();focusHeading();break;
  case 'theme-back': themeId=null;render();focusHeading();break;
  case 'create': if(user) themeDialog();else pending({type:'create'});break;
@@ -365,6 +381,9 @@ async function boot() {
   if(intent.type==='save'){
    const p=await getPassage(intent.id);
    if(p){if(intent.reading)await read(p,'buscar');saveDialog({p,selected:new Set(),note:''});}
+  }else if(intent.type==='save-selection'){
+   const passages=(await Promise.all((intent.ids||[]).map(getPassage))).filter(Boolean);
+   if(passages.length)saveDialog({passages,selected:new Set(),note:''});
   }else if(intent.type==='create'){navigate('temas');themeDialog();}
   else navigate('perfil');
  }
