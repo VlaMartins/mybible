@@ -192,9 +192,9 @@ function safePhoto(url) {
 function themesScreen() {
  const selected=themes.find(t=>t.id===themeId);
  if(user&&selected) return button('Voltar às coleções','theme-back','link back')+'<h1 style="color:'+collectionColor(selected)+'">'+esc(selected.name)+'</h1><div class="actions">'+button('Alterar cor','color','')+button('Renomear coleção','rename','')+button('Excluir coleção','delete','link')+'</div>'+
- (selected.saved.length?selected.saved.map(p=>'<article class="card"><h2>'+esc(p.reference)+'</h2>'+(p.note?'<small>Anotação pessoal</small><p class="note">'+esc(p.note)+'</p>':'<p class="muted">Sem anotação.</p>')+'<div class="actions">'+button('Ler capítulo','read','link','data-id="'+esc(p.passage_id)+'"')+button('Editar anotação','note','', 'data-id="'+esc(p.id)+'"')+button('Remover passagem','remove','link','data-id="'+esc(p.id)+'"')+'</div></article>').join(''):empty('Esta coleção ainda não tem passagens.'));
+ (selected.saved.length?selected.saved.map(p=>'<article class="card"><h2>'+esc(p.reference)+'</h2>'+(passagePreview(p)?'<p class="saved-preview">'+esc(passagePreview(p))+'</p>':'')+(p.note?'<small>Anotação pessoal</small><p class="note">'+esc(p.note)+'</p>':'<p class="muted">Sem anotação.</p>')+'<div class="actions">'+button('Ler capítulo','read','link','data-id="'+esc(p.passage_id)+'"')+button('Editar anotação','note','', 'data-id="'+esc(p.id)+'"')+button('Remover passagem','remove','link','data-id="'+esc(p.id)+'"')+'</div></article>').join(''):empty('Esta coleção ainda não tem passagens.'));
  const savedRows=user?themes.flatMap(theme=>theme.saved.map(p=>({theme,p}))):[];
- const savedSection=user?'<section class="saved-list"><h2>Passagens salvas</h2>'+(savedRows.length?'<ul class="saved-items">'+savedRows.map(({theme,p})=>'<li class="saved-passage"><div class="saved-passage-heading"><h3>'+button(esc(p.reference),'read','passage-reference','data-id="'+esc(p.passage_id)+'" aria-label="Abrir '+esc(p.reference)+'"')+'</h3><span class="collection-label" style="color:'+collectionColor(theme)+'">'+esc(theme.name)+'</span></div></li>').join('')+'</ul>':empty('As passagens que você salvar nas coleções aparecerão aqui.'))+'</section>':'';
+ const savedSection=user?'<section class="saved-list"><h2>Passagens salvas</h2>'+(savedRows.length?'<ul class="saved-items">'+savedRows.map(({theme,p})=>'<li class="saved-passage"><div class="saved-passage-heading"><h3>'+button(esc(p.reference),'read','passage-reference','data-id="'+esc(p.passage_id)+'" aria-label="Abrir '+esc(p.reference)+'"')+'</h3><span class="collection-label" style="color:'+collectionColor(theme)+'">'+esc(theme.name)+'</span></div>'+(passagePreview(p)?'<p class="saved-preview">'+esc(passagePreview(p))+'</p>':'')+'</li>').join('')+'</ul>':empty('As passagens que você salvar nas coleções aparecerão aqui.'))+'</section>':'';
  return '<div class="heading"><h1>Minhas Coleções</h1>'+button(icon('plus'),'create','primary','aria-label="Criar coleção"')+'</div>'+
  (!user?'<p class="muted">Entre para criar coleções e guardar suas passagens.</p>'+googleButton():(themes.length?'<div class="collection-list">'+themes.map((t,i)=>button(icon('folder')+'<span><span class="collection-name" style="color:'+collectionColor(t,i)+'">'+esc(t.name)+'</span><small>'+t.saved.length+' '+(t.saved.length===1?'passagem':'passagens')+'</small></span><span aria-hidden="true" style="flex:0">›</span>','theme','folder','data-id="'+esc(t.id)+'"')).join('')+'</div>':'<div class="empty"><p>Crie sua primeira coleção para organizar suas passagens.</p>'+button('Criar coleção','create','primary')+'</div>')+savedSection);
 }
@@ -214,7 +214,13 @@ function dialog(title,body,onSubmit,submit='Salvar') {
   finally {controls.forEach(b=>b.disabled=false);}
  };
 }
-async function refresh() {themes=await account.listThemes();render();}
+const passagePreviewCache=new Map();
+function passagePreview(p){const text=String(p.preview||'').replace(/\s+/g,' ').trim();return text.length>230?text.slice(0,227).trimEnd()+'…':text}
+function loadSavedPreviews(snapshot){
+ const rows=snapshot.flatMap(theme=>theme.saved);
+ Promise.all(rows.map(async saved=>{if(!passagePreviewCache.has(saved.passage_id))passagePreviewCache.set(saved.passage_id,getPassage(saved.passage_id).then(p=>p?.text||'').catch(()=>''));saved.preview=await passagePreviewCache.get(saved.passage_id)})).then(()=>{if(themes===snapshot&&tab==='temas')render()});
+}
+async function refresh() {themes=await account.listThemes();const snapshot=themes;render();loadSavedPreviews(snapshot);}
 function pending(intent) {
  dialog('Entre para continuar','<p>Entre para guardar suas passagens, temas e anotações.</p>'+googleButton());
  const loginButton=sheet.querySelector('[data-action=login]');
