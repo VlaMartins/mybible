@@ -5,8 +5,8 @@ const sheet = document.querySelector('dialog');
 const status = document.querySelector('#status');
 const nav = document.querySelector('nav');
 const fontScaleLabel = document.querySelector('#font-scale-label');
-const fontDecrease = document.querySelector('#font-decrease');
-const fontIncrease = document.querySelector('#font-increase');
+const fontScaleRange = document.querySelector('#font-scale-range');
+const fontPicker = document.querySelector('#font-picker');
 const themeToggle = document.querySelector('#theme-toggle');
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 const fontPreferenceKey = 'minha-biblia-font-size';
@@ -44,12 +44,10 @@ function applyFontScale(value,save=true) {
  fontScale=Math.max(100,Math.min(170,Math.round(value/10)*10));
  document.documentElement.style.fontSize=fontScale+'%';
  fontScaleLabel.textContent=fontScale+'%';
- fontDecrease.disabled=fontScale<=100;
- fontIncrease.disabled=fontScale>=170;
+ fontScaleRange.value=String(fontScale);
  if(save) try {localStorage.setItem(fontPreferenceKey,String(fontScale));} catch {}
 }
-fontDecrease.addEventListener('click',()=>applyFontScale(fontScale-10));
-fontIncrease.addEventListener('click',()=>applyFontScale(fontScale+10));
+fontScaleRange.addEventListener('input',()=>applyFontScale(Number(fontScaleRange.value)));
 applyFontScale(fontScale,false);
 const navItems = [['sugestoes','Temas sugeridos','search'],['temas','Minhas Coleções','folder'],['perfil','Perfil','user']];
 const suggestions = [
@@ -374,6 +372,7 @@ document.addEventListener('input',event=>{
 });
 const extraMenu=document.querySelector('#extra-menu');
 document.addEventListener('click',event=>{if(!extraMenu?.open||event.target.closest('#extra-menu summary'))return;extraMenu.open=false;});
+document.addEventListener('click',event=>{if(fontPicker?.open&&!fontPicker.contains(event.target))fontPicker.open=false;});
 let chapterSwipeStart=null;
 main.addEventListener('touchstart',event=>{
  if(!window.matchMedia('(max-width: 650px)').matches||tab!=='capitulo'||!chapterOnly||event.touches.length!==1){chapterSwipeStart=null;return;}
