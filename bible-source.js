@@ -22,7 +22,7 @@ export function createBibleSource(data, expectedBooks=73) {
    const chapterVerses=[];
    book.chapters[chapter]=chapterVerses;
    for (const row of verses) {
-    const verse={number:row.number??row.v,text:row.text??row.t};
+    const verse={number:row.number??row.v,text:row.text??row.t,heading:row.heading??row.title??null};
     if (!Number.isInteger(verse.number) || verse.number<1 || typeof verse.text!=='string' || !verse.text.trim()) throw new Error('Versículo inválido.');
     chapterVerses.push(verse);
     index.push({book,chapter:Number(chapter),number:verse.number, normalized:' '+words(verse.text).join(' ')+' '});
