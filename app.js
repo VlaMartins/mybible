@@ -112,6 +112,7 @@ function render() {
  const chapterIsReady=tab==='capitulo'&&chapterOnly&&passage&&passage.bookId===selectedBookId&&passage.chapter===selectedChapterNumber;
  main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():tab==='perfil'?profileScreen():tab==='sugestoes'?suggestionsScreen():tab==='anotacoes'?annotationsScreen():tab==='livros'?(bookCatalog?booksScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando os livros…</p>'):tab==='livro'?(bookCatalog?bookScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando…</p>'):tab==='capitulo'?(chapterIsReady?reading():'<h1>Carregando capítulo…</h1>'):tab==='oracoes'?'<h1>Orações</h1><p class="lede">Este espaço está sendo preparado.</p>':tab==='santos'?'<h1>Santos</h1><p class="lede">Este espaço está sendo preparado.</p>':profileScreen();
  main.querySelector('h1')?.setAttribute('tabindex','-1');
+ main.querySelectorAll('button[data-action]').forEach(b=>b.addEventListener('click',()=>{if(!b.disabled)act(b).catch(()=>notify('Não foi possível concluir. Tente novamente.'));}));
  if((tab==='livros'||tab==='livro')&&!bookCatalog&&!catalogLoading&&!catalogError)loadBookCatalog();
  if(tab==='capitulo'&&!chapterIsReady)loadRequestedChapter();
 }
@@ -356,7 +357,7 @@ document.addEventListener('click',event=>{
   return;
  }
  const b=event.target.closest('button[data-action]');
- if(b&&!b.disabled) act(b).catch(()=>notify('Não foi possível concluir. Tente novamente.'));
+ if(b&&!b.disabled&&!main.contains(b)) act(b).catch(()=>notify('Não foi possível concluir. Tente novamente.'));
 });
 document.addEventListener('submit',event=>{
  if(event.target.id!=='search')return;
