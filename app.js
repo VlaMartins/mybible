@@ -51,7 +51,7 @@ function applyFontScale(value,save=true) {
 fontDecrease.addEventListener('click',()=>applyFontScale(fontScale-10));
 fontIncrease.addEventListener('click',()=>applyFontScale(fontScale+10));
 applyFontScale(fontScale,false);
-const navItems = [['buscar','Buscar','search'],['temas','Minhas Coleções','folder'],['perfil','Perfil','user']];
+const navItems = [['sugestoes','Temas sugeridos','search'],['temas','Minhas Coleções','folder'],['perfil','Perfil','user']];
 const suggestions = [
  {label:'Ansiedade e medo',value:'ansiedade e medo'},
  {label:'Desânimo',value:'desânimo'},
