@@ -192,7 +192,12 @@ function profileScreen() {
  return '<h1>Perfil</h1>'+(user?'<section class="empty">'+(safePhoto(user.user_metadata.avatar_url)?'<img alt="" class="avatar" referrerpolicy="no-referrer" src="'+esc(user.user_metadata.avatar_url)+'">':'')+'<h2>'+esc(user.user_metadata.full_name||'Minha conta')+'</h2><p>'+esc(user.email)+'</p><p class="muted">'+(userRole==='admin'?'Administrador do site.':'Seus temas e anotações são privados.')+'</p>'+button('Sair','logout','')+'</section>':'<p class="lede">Entre para guardar seus temas e anotações.</p>'+googleButton());
 }
 function suggestionsScreen() {
- return '<h1>Temas sugeridos</h1><p class="lede suggestion-intro">Escolha um tema para encontrar passagens relacionadas.</p><div class="chips suggestion-list">'+suggestions.map(item=>'<a class="suggestion-link" href="#buscar?tema='+encodeURIComponent(item.value)+'">'+esc(item.label)+'</a>').join('')+'</div>';
+ const groups=[
+  {title:'Emoções e momentos difíceis',values:['ansiedade e medo','desânimo','ira e impaciência','luto e saudade','solidão','consolo sofrimento']},
+  {title:'Fé e vida espiritual',values:['fé','esperança','perdão','gratidão','coragem']},
+  {title:'Relacionamentos e escolhas',values:['família','decisões']}
+ ];
+ return '<h1>Temas sugeridos</h1><p class="lede suggestion-intro">Escolha um tema para encontrar passagens relacionadas.</p><div class="suggestion-groups">'+groups.map(group=>'<section class="suggestion-group"><h2>'+esc(group.title)+'</h2><div class="suggestion-group-list">'+suggestions.filter(item=>group.values.includes(item.value)).map(item=>'<a class="suggestion-link" href="#buscar?tema='+encodeURIComponent(item.value)+'">'+esc(item.label)+'</a>').join('')+'</div></section>').join('')+'</div>';
 }
 function annotationsScreen() {
  if(!user) return '<h1>Anotações</h1><p class="lede">Entre para acessar suas anotações.</p>'+googleButton();
