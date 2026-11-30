@@ -85,7 +85,7 @@ function route() {
 function focusHeading() {main.querySelector('h1')?.focus({preventScroll:true});}
 window.addEventListener('hashchange',route);
 function render() {
- nav.innerHTML=navItems.map(([id,label,symbol])=>'<a href="#'+id+'" '+(id===tab?'aria-current="page"':'')+'>'+icon(symbol)+label+'</a>').join('');
+ nav.innerHTML=navItems.map(([id,label,symbol])=>{const photo=id==='perfil'&&user&&safePhoto(user.user_metadata?.avatar_url)?'<img class="nav-avatar" src="'+esc(user.user_metadata.avatar_url)+'" alt="" referrerpolicy="no-referrer">':icon(symbol);return '<a href="#'+id+'" '+(id===tab?'aria-current="page"':'')+'>'+photo+label+'</a>';}).join('');
  main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():profileScreen();
  main.querySelector('h1')?.setAttribute('tabindex','-1');
 }
