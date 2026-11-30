@@ -4,12 +4,9 @@ const main = document.querySelector('main');
 const sheet = document.querySelector('dialog');
 const status = document.querySelector('#status');
 const nav = document.querySelector('nav');
-const fontToggle = document.querySelector('#font-toggle');
-const fontPanel = document.querySelector('#font-panel');
 const fontScaleLabel = document.querySelector('#font-scale-label');
 const fontDecrease = document.querySelector('#font-decrease');
 const fontIncrease = document.querySelector('#font-increase');
-const fontReset = document.querySelector('#font-reset');
 const fontPreferenceKey = 'minha-biblia-font-size';
 
 const icons = {search:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/>',folder:'<path d="M3 6h7l2 3h9v10H3z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',plus:'<path d="M5 12h14M12 5v14"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>'};
@@ -32,16 +29,8 @@ function applyFontScale(value,save=true) {
  fontIncrease.disabled=fontScale>=170;
  if(save) try {localStorage.setItem(fontPreferenceKey,String(fontScale));} catch {}
 }
-function setFontPanel(open) {
- fontPanel.hidden=!open;
- fontToggle.setAttribute('aria-expanded',String(open));
-}
-fontToggle.addEventListener('click',()=>setFontPanel(fontPanel.hidden));
 fontDecrease.addEventListener('click',()=>applyFontScale(fontScale-10));
 fontIncrease.addEventListener('click',()=>applyFontScale(fontScale+10));
-fontReset.addEventListener('click',()=>applyFontScale(100));
-document.addEventListener('click',event=>{if(!event.target.closest('.font-tools'))setFontPanel(false);});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!fontPanel.hidden){setFontPanel(false);fontToggle.focus();}});
 applyFontScale(fontScale,false);
 const navItems = [['buscar','Buscar','search'],['temas','Minhas Coleções','folder'],['perfil','Perfil','user']];
 const suggestions = [
@@ -61,6 +50,25 @@ const suggestions = [
 ];
 
 let tab, query='', results=[], loadingSearch=false, searchVersion=0, searchError=false, passage=null, chapter=null, themeId=null, user=null, userRole='user', themes=[], accountError='', authLoading=account.configured;
+const searchHistoryKey='minha-biblia-search-history';
+const searchKey=value=>String(value??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
+function loadSearchHistory() {
+ try {
+  const value=JSON.parse(localStorage.getItem(searchHistoryKey)||'[]');
+  return Array.isArray(value)?value.filter(item=>typeof item==='string'&&item.trim()).slice(0,5):[];
+ } catch {return [];}
+}
+let recentSearches=loadSearchHistory();
+function rememberSearch(value) {
+ const clean=String(value).trim().replace(/\\s+/g,' ');
+ const key=searchKey(clean);
+ recentSearches=[clean,...recentSearches.filter(item=>searchKey(item)!==key)].slice(0,5);
+ try {localStorage.setItem(searchHistoryKey,JSON.stringify(recentSearches));} catch {}
+}
+function historySection() {
+ if(!recentSearches.length) return '';
+ return '<section class="recent-searches" aria-label="Pesquisas recentes"><div class="recent-heading"><div><h2>Pesquisas recentes</h2><small>Neste dispositivo</small></div>'+button('Limpar histórico','clear-history','link')+'</div><div class="chips">'+recentSearches.map(item=>button(esc(item),'history','', 'data-value="'+esc(item)+'"')).join('')+'</div></section>';
+}
 let returnFromChapter=null, timer;
 function notify(text) { clearTimeout(timer); status.textContent=text; timer=setTimeout(()=>status.textContent='',4200); }
 function navigate(destination) {
@@ -83,7 +91,7 @@ function render() {
 }
 function searchScreen() {
  const form='<form id="search" class="searchform"><label class="sr-only" for="query">'+(query?'Refinar ou iniciar outra busca':'Palavras, tema ou referência')+'</label><div class="searchbox">'+icon('search')+'<input id="query" name="query" type="search" maxlength="280" placeholder="Ex.: a verdade vos libertará ou João 3,16" value="'+esc(query)+'" required>'+(query?button('×','clear-search','clear-search','aria-label="Limpar campo de busca" title="Limpar busca"'):'')+'</div><button class="primary wide">Buscar</button></form>';
- if (!query) return '<h1>Encontre uma passagem</h1><p class="lede">Busque por palavras, referência, tema ou situação.</p>'+form+'<div class="suggest"><p class="muted">Sugestões</p><div class="chips">'+suggestions.slice(0,3).map(item=>button(item.label,'suggest','', 'data-value="'+esc(item.value)+'"')).join('')+'</div>'+button('Ver mais sugestões','suggest-more','link')+'</div>';
+ if (!query) return '<h1>Encontre uma passagem</h1><p class="lede">Busque por palavras, referência, tema ou situação.</p>'+form+historySection()+'<div class="suggest"><p class="muted">Sugestões</p><div class="chips">'+suggestions.slice(0,3).map(item=>button(item.label,'suggest','', 'data-value="'+esc(item.value)+'"')).join('')+'</div>'+button('Ver mais sugestões','suggest-more','link')+'</div>';
  const items=results.map(p=>'<article class="card"><h2>'+esc(reference(p))+'</h2>'+ (p.text&&p.translation?'<blockquote>'+esc(p.text)+'</blockquote><p class="muted">'+esc(p.translation)+'</p>':'')+'<small>Resumo do contexto'+(p.text&&p.translation?'':' · demonstração')+'</small><p>'+esc(p.summary)+'</p><div class="actions">'+button('Ler capítulo','read','link','data-id="'+esc(p.id)+'"')+button(icon('bookmark')+'Salvar em um tema','save','primary','data-id="'+esc(p.id)+'"')+'</div></article>').join('');
  return '<h1>Resultados da pesquisa</h1>'+form+'<section class="suggest" aria-live="polite"><div class="results-heading"><h2>Passagens encontradas</h2>'+button(icon('search')+'Nova pesquisa','reset','new-search')+'</div>'+(loadingSearch?'<p>Buscando passagens…</p>':searchError?empty('A pesquisa falhou. Tente novamente.'):items||empty('Nenhuma boa correspondência. Tente uma referência, um tema ou outras palavras.'))+'</section>';
 }
@@ -91,7 +99,7 @@ async function runSearch(value) {
  const clean=value.trim();
  if(!clean) return;
  const version=++searchVersion;
- passage=null; query=clean; results=[]; searchError=false; loadingSearch=true; render();
+ passage=null; query=clean; rememberSearch(clean); results=[]; searchError=false; loadingSearch=true; render();
  try { const found=await search(clean); if(version===searchVersion) results=found; }
  catch { if(version===searchVersion) searchError=true; }
  finally { if(version===searchVersion){loadingSearch=false;render();focusHeading();} }
@@ -190,6 +198,8 @@ async function act(b) {
  case 'clear-search': query='';results=[];searchError=false;render();main.querySelector('#query')?.focus();break;
  case 'suggest': if(sheet.open) sheet.close(); await runSearch(b.dataset.value);break;
  case 'suggest-more': dialog('Sugestões de pesquisa','<div class="chips">'+suggestions.map(item=>button(item.label,'suggest','', 'data-value="'+esc(item.value)+'"')).join('')+'</div>');break;
+ case 'history': await runSearch(b.dataset.value);break;
+ case 'clear-history': recentSearches=[];try{localStorage.removeItem(searchHistoryKey);}catch{}render();notify('Histórico de pesquisas limpo.');break;
  case 'read': await read(p,tab);break;
  case 'back': passage=null;if(returnFromChapter==='temas') navigate('temas');render();focusHeading();break;
  case 'copy': if(passage?.text&&passage.translation){await navigator.clipboard.writeText(passage.text+' — '+reference(passage)+' · '+passage.translation);notify('Citação copiada.');}break;
