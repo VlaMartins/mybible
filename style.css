@@ -7,5 +7,26 @@
 
 .testament-groups{margin-top:18px}.book-testament{border-bottom:1px solid var(--line)}.book-testament>summary{list-style:none;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;color:var(--dark);font-weight:600}.book-testament>summary::-webkit-details-marker{display:none}.book-testament>summary::after{content:'+';font-size:1.25rem;color:var(--blue)}.book-testament[open]>summary::after{content:'−'}.book-testament>summary small{font-weight:400}.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;padding:4px 0 16px}.book-grid .book-link{min-height:42px;justify-content:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--field);text-align:center;font-size:.9rem;line-height:1.2}.book-grid .book-link[hidden]{display:none}.book-no-results{margin:14px 0;color:var(--muted)}
 
-@media(min-width:651px){.extra-menu{order:3}.theme-toggle{order:4}nav{order:5}nav a[href="#temas"]{order:1}nav a[href="#buscar"]{order:2}nav a[href="#perfil"]{order:3}}
+@media(min-width:651px){
+ .top{justify-content:flex-start;gap:clamp(10px,1.6vw,22px)}
+ .brand{order:1;flex:none}
+ nav{order:2;margin-left:auto;margin-right:auto;gap:4px;flex:none}
+ nav a[href="#buscar"]{order:1}
+ nav a[href="#temas"]{order:2}
+ nav a[href="#perfil"]{order:3}
+ nav a{white-space:nowrap;padding-inline:10px}
+ .font-tools{order:3;flex:none;margin:0;gap:0;padding:3px;border-radius:999px;background:var(--pale)}
+ .font-control{min-width:38px;min-height:38px;padding:6px 8px;background:transparent}
+ .theme-toggle{order:4;flex:none}
+ .extra-menu{order:5;flex:none;margin:0}
+ .extra-menu summary{border-radius:50%;background:var(--pale)}
+}
+@media(min-width:651px) and (max-width:900px){
+ .top{padding-inline:16px;gap:8px}
+ .brand{gap:9px;font-size:.95rem}
+ nav{gap:0}
+ nav a{gap:5px;padding-inline:7px;font-size:.82rem}
+ .font-control{min-width:34px;padding-inline:6px}
+ .theme-toggle,.extra-menu summary{width:40px;min-width:40px;height:40px;min-height:40px}
+}
 @media(max-width:650px){nav a{order:0}}
