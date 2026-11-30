@@ -8,7 +8,7 @@ const examples = [
  ['hb-11-1','Hebreus','hb hebr',11,1,1,'O capítulo começa apresentando a fé e relembra pessoas que confiaram em Deus.','fé crer confiança acreditar'],
  ['mc-9-24','Marcos','mc mar',9,24,24,'O pai de um menino pede a Jesus que o ajude em sua falta de fé.','fé acreditar dúvida incredulidade eu creio'],
  ['jo-3-16','João','jo jn',3,16,16,'No encontro com Nicodemos, Jesus fala do amor de Deus pelo mundo e da vida eterna.','amor salvação filho unigênito vida eterna fé'],
- ['jo-2-1-11','João','jo jn',2,1,11,'Nas bodas de Caná, Jesus realiza seu primeiro sinal ao transformar água em vinho.','bodas de cana cana canaã caná bodas casamento festa noiva noivo núpcias galileia vinho água agua primeiro milagre sinal jesus maria'];
+ ['jo-2-1-11','João','jo jn',2,1,11,'Nas bodas de Caná, Jesus realiza seu primeiro sinal ao transformar água em vinho.','bodas de cana cana canaã caná bodas casamento festa noiva noivo núpcias galileia vinho água agua primeiro milagre sinal jesus maria'],
  ['jo-8-31-32','João','jo jn',8,31,32,'Jesus associa a liberdade a permanecer em sua palavra e conhecer a verdade.','a verdade vos libertará verdade liberdade libertar livres'],
  ['jo-11-25-26','João','jo jn',11,25,26,'Antes da ressurreição de Lázaro, Jesus conversa com Marta sobre a ressurreição e a vida.','luto morte perdeu pessoa consolar consolo falecimento ressurreição saudade'],
  ['ap-21-4','Apocalipse','ap apoc',21,4,4,'Na visão da nova criação, desaparecem o luto, a morte e a dor.','luto morte perdeu pessoa consolar consolo conforto lágrimas dor esperança'],
