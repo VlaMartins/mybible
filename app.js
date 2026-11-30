@@ -68,7 +68,7 @@ const suggestions = [
  {label:'Consolo no sofrimento',value:'consolo sofrimento'}
 ];
 
-let tab, query='', results=[], loadingSearch=false, searchVersion=0, searchError=false, passage=null, chapter=null, chapterOnly=false, selectedVerses=new Set(), selectedBookId=null, selectedChapterNumber=null, bookCatalog=null, catalogLoading=false, catalogError=false, chapterLoadKey='', themeId=null, user=null, userRole='user', themes=[], accountError='', authLoading=account.configured;
+let tab, query='', results=[], loadingSearch=false, searchVersion=0, searchError=false, passage=null, chapter=null, chapterOnly=false, selectedVerses=new Set(), selectedBookId=null, selectedChapterNumber=null, chapterCount=0, bookCatalog=null, catalogLoading=false, catalogError=false, chapterLoadKey='', themeId=null, user=null, userRole='user', themes=[], accountError='', authLoading=account.configured;
 const searchHistoryKey='minha-biblia-passage-history-v2';
 const searchKey=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function loadSearchHistory() {
@@ -93,6 +93,12 @@ function navigate(destination) {
  if(location.hash==='#'+destination) return;
  location.hash=destination;
 }
+function moveChapter(direction) {
+ if(tab!=='capitulo'||!selectedBookId||!selectedChapterNumber||!chapterCount)return;
+ const target=selectedChapterNumber+direction;
+ if(target<1||target>chapterCount)return;
+ navigate('capitulo-'+selectedBookId+'-'+target);
+}
 function route() {
  const [next,queryString='']=location.hash.slice(1).split('?');
  const params=new URLSearchParams(queryString);
@@ -108,6 +114,7 @@ function route() {
  render();
  if(suggestedQuery){runSearch(suggestedQuery);return;}
  if(previous && previous!==tab) {window.scrollTo(0,0);focusHeading();}
+ else if(previous==='capitulo'&&tab==='capitulo') window.scrollTo(0,0);
 }
 function focusHeading() {main.querySelector('h1')?.focus({preventScroll:true});}
 window.addEventListener('hashchange',route);
@@ -151,8 +158,9 @@ async function loadRequestedChapter() {
   if(tab!=='capitulo'||selectedBookId!==book?.id||selectedChapterNumber==null)return;
   if(!book||!loaded?.verses?.length){main.innerHTML='<h1>Capítulo não encontrado</h1><p class="muted">Escolha outro capítulo.</p>';return;}
   const first=loaded.verses[0].number,last=loaded.verses.at(-1).number;
+  chapterCount=book.chapterCount;
   passage={id:'matos:'+book.id+':'+selectedChapterNumber+':'+first+':'+last,book:book.name,bookId:book.id,chapter:selectedChapterNumber,start:first,end:last,text:loaded.verses.map(v=>v.text).join(' '),translation:loaded.translation};
-  chapter=loaded;chapterOnly=true;selectedVerses.clear();returnFromChapter='livro';render();
+  chapter=loaded;chapterOnly=true;selectedVerses.clear();returnFromChapter='livro';render();window.scrollTo(0,0);
  }catch {main.innerHTML='<h1>Não foi possível abrir o capítulo</h1><p class="muted">Tente novamente em instantes.</p>';}
  finally {chapterLoadKey='';}
 }
@@ -179,11 +187,17 @@ async function runSearch(value) {
  catch { if(version===searchVersion) searchError=true; }
  finally { if(version===searchVersion){loadingSearch=false;render();focusHeading();} }
 }
+function chapterArrowNav(p) {
+ if(!chapterOnly||!chapterCount)return '';
+ const before=p.chapter<=1?'disabled':'';
+ const after=p.chapter>=chapterCount?'disabled':'';
+ return '<div class="chapter-arrow-nav" aria-label="Navegação entre capítulos">'+button('←','previous-chapter','chapter-arrow','aria-label="Capítulo anterior" title="Capítulo anterior" '+before)+'<span>Capítulo '+p.chapter+' de '+chapterCount+'</span>'+button('→','next-chapter','chapter-arrow','aria-label="Próximo capítulo" title="Próximo capítulo" '+after)+'</div>';
+}
 function reading() {
  const p=passage;
- return bookBreadcrumb({id:p.bookId,name:p.book},p.chapter)+'<h1>'+esc(p.book)+' '+p.chapter+'</h1>'+
- (chapter?'<p class="translation-credit">'+esc(chapter.translation)+'</p><section class="chapter-text">'+chapter.verses.map(v=>(v.heading?'<h2 class="passage-heading">'+esc(v.heading)+'</h2>':'')+'<p class="chapter-verse'+(!chapterOnly&&v.number>=p.start&&v.number<=p.end?' highlight':'')+'"><button type="button" class="verse-select" data-action="toggle-verse" data-verse="'+v.number+'" aria-pressed="'+String(selectedVerses.has(v.number))+'"><sup>'+v.number+'</sup> '+esc(v.text)+'</button></p>').join('')+'</section>'+(selectedVerses.size?'<div class="verse-selection-actions"><span>'+selectedVerses.size+' '+(selectedVerses.size===1?'versículo selecionado':'versículos selecionados')+'</span>'+button(icon('bookmark')+'Salvar','save-selection','save-action')+button('Limpar seleção','clear-verse-selection','link')+'</div>':''):'<p class="muted">O texto da Bíblia Ave-Maria aguarda uma fonte autorizada.</p><div class="highlight"><h2>'+esc(reference(p))+'</h2><small>Resumo editorial · demonstração</small><p>'+esc(p.summary)+'</p></div>')+
- '<div class="actions">'+button(icon('bookmark')+'Salvar','save','save-action','data-id="'+esc(p.id)+'"')+button('Copiar citação','copy','',p.text&&p.translation?'':'disabled')+'</div>';
+ return bookBreadcrumb({id:p.bookId,name:p.book},p.chapter)+'<div class="chapter-heading-row"><h1>'+esc(p.book)+' '+p.chapter+'</h1>'+chapterArrowNav(p)+'</div>'+
+ (chapter?'<p class="translation-credit">'+esc(chapter.translation)+'</p>'+(chapterOnly?'<p class="chapter-swipe-hint">Deslize para a direita ou esquerda para mudar de capítulo.</p>':'')+'<section class="chapter-text">'+chapter.verses.map(v=>(v.heading?'<h2 class="passage-heading">'+esc(v.heading)+'</h2>':'')+'<p class="chapter-verse'+(!chapterOnly&&v.number>=p.start&&v.number<=p.end?' highlight':'')+'"><button type="button" class="verse-select" data-action="toggle-verse" data-verse="'+v.number+'" aria-pressed="'+String(selectedVerses.has(v.number))+'"><sup>'+v.number+'</sup> '+esc(v.text)+'</button></p>').join('')+'</section>'+(selectedVerses.size?'<div class="verse-selection-actions"><span>'+selectedVerses.size+' '+(selectedVerses.size===1?'versículo selecionado':'versículos selecionados')+'</span>'+button(icon('bookmark')+'Salvar','save-selection','save-action')+button('Limpar seleção','clear-verse-selection','link')+'</div>':''):'<p class="muted">O texto da Bíblia Ave-Maria aguarda uma fonte autorizada.</p><div class="highlight"><h2>'+esc(reference(p))+'</h2><small>Resumo editorial · demonstração</small><p>'+esc(p.summary)+'</p></div>')+
+ '<div class="actions">'+button(icon('bookmark')+'Salvar','save','save-action','data-id="'+esc(p.id)+'"')+button('Copiar citação','copy','',p.text&&p.translation?'':'disabled')+'</div>'+(chapterOnly?chapterArrowNav(p):'');
 }
 function googleButton() {
  return button(authLoading?'Carregando…':'Continuar com Google','login','primary',authLoading?'disabled':'')+ (accountError?'<p class="error">'+esc(accountError)+'</p>':!account.configured?'<p class="muted">O login com Google aguarda configuração.</p>':'');
@@ -303,6 +317,8 @@ async function act(b) {
  const t=selectedTheme();
  const p=id?await getPassage(id):null;
  switch(action) {
+ case 'previous-chapter': moveChapter(-1);break;
+ case 'next-chapter': moveChapter(1);break;
  case 'home': passage=null;chapter=null;chapterOnly=false;query='';results=[];loadingSearch=false;searchError=false;navigate('buscar');render();window.scrollTo(0,0);focusHeading();break;
  case 'reload-books': catalogError=false;loadBookCatalog();break;
  case 'reset': searchVersion++;loadingSearch=false;query='';results=[];render();main.querySelector('input')?.focus();break;
@@ -358,6 +374,20 @@ document.addEventListener('input',event=>{
 });
 const extraMenu=document.querySelector('#extra-menu');
 document.addEventListener('click',event=>{if(!extraMenu?.open||event.target.closest('#extra-menu summary'))return;extraMenu.open=false;});
+let chapterSwipeStart=null;
+main.addEventListener('touchstart',event=>{
+ if(!window.matchMedia('(max-width: 650px)').matches||tab!=='capitulo'||!chapterOnly||event.touches.length!==1){chapterSwipeStart=null;return;}
+ if(event.target.closest('a,input,textarea,button:not(.verse-select)')){chapterSwipeStart=null;return;}
+ chapterSwipeStart={x:event.touches[0].clientX,y:event.touches[0].clientY};
+},{passive:true});
+main.addEventListener('touchend',event=>{
+ if(!chapterSwipeStart||tab!=='capitulo'||!chapterOnly){chapterSwipeStart=null;return;}
+ const dx=event.changedTouches[0].clientX-chapterSwipeStart.x;
+ const dy=event.changedTouches[0].clientY-chapterSwipeStart.y;
+ chapterSwipeStart=null;
+ if(Math.abs(dx)<72||Math.abs(dx)<Math.abs(dy)*1.35)return;
+ moveChapter(dx<0?1:-1);
+},{passive:true});
 document.addEventListener('click',event=>{
  const searchLink=event.target.closest('nav a[href="#buscar"]');
  if(searchLink){
