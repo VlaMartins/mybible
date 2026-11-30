@@ -116,7 +116,7 @@ function profileScreen() {
  return '<h1>Perfil</h1>'+(user?'<section class="empty">'+(safePhoto(user.user_metadata.avatar_url)?'<img alt="" class="avatar" referrerpolicy="no-referrer" src="'+esc(user.user_metadata.avatar_url)+'">':'')+'<h2>'+esc(user.user_metadata.full_name||'Minha conta')+'</h2><p>'+esc(user.email)+'</p><p class="muted">'+(userRole==='admin'?'Administrador do site.':'Seus temas e anotações são privados.')+'</p>'+button('Sair','logout','')+'</section>':'<p class="lede">Entre para guardar seus temas e anotações.</p>'+googleButton());
 }
 function suggestionsScreen() {
- return '<h1>Sugestões</h1><p class="lede suggestion-intro">Escolha um tema para encontrar passagens relacionadas.</p><div class="chips suggestion-list">'+suggestions.map(item=>button(item.label,'suggest','', 'data-value="'+esc(item.value)+'"')).join('')+'</div>';
+ return '<h1>Temas para buscar</h1><p class="lede suggestion-intro">Escolha um tema para encontrar passagens relacionadas.</p><div class="chips suggestion-list">'+suggestions.map(item=>button(item.label,'suggest','', 'data-value="'+esc(item.value)+'"')).join('')+'</div>';
 }
 function annotationsScreen() {
  if(!user) return '<h1>Anotações</h1><p class="lede">Entre para acessar suas anotações.</p>'+googleButton();
