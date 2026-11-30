@@ -42,3 +42,5 @@
 
 button.save-action{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}button.save-action:hover{background:var(--pale);color:var(--dark)}button.save-action svg{width:18px;height:18px}
 .translation-credit{margin:.25rem 0 8px;color:color-mix(in srgb,var(--muted) 68%,var(--page));font-size:.72rem;line-height:1.35}.context-label{display:block;margin:8px 0 0;color:var(--muted);font-size:.84rem}.context-text{margin-top:0}
+
+.home-testaments{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}.home-testaments>h2{margin:0 0 8px;font-size:1.2rem;letter-spacing:-.015em}.home-testaments .testament-groups{margin-top:0}
