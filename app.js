@@ -1,4 +1,4 @@
-import {search,reference,getPassage,getChapter} from './bible.js';
+import {search,reference,getPassage,getChapter,listBibleBooks,getBibleBook,listBibleChapters} from './bible.js';
 import * as account from './account.js';
 const main = document.querySelector('main');
 const sheet = document.querySelector('dialog');
@@ -49,7 +49,7 @@ const suggestions = [
  {label:'Consolo no sofrimento',value:'consolo sofrimento'}
 ];
 
-let tab, query='', results=[], loadingSearch=false, searchVersion=0, searchError=false, passage=null, chapter=null, themeId=null, user=null, userRole='user', themes=[], accountError='', authLoading=account.configured;
+let tab, query='', results=[], loadingSearch=false, searchVersion=0, searchError=false, passage=null, chapter=null, chapterOnly=false, selectedBookId=null, selectedChapterNumber=null, bookCatalog=null, catalogLoading=false, catalogError=false, chapterLoadKey='', themeId=null, user=null, userRole='user', themes=[], accountError='', authLoading=account.configured;
 const searchHistoryKey='minha-biblia-passage-history-v2';
 const searchKey=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function loadSearchHistory() {
@@ -77,7 +77,12 @@ function navigate(destination) {
 function route() {
  const next=location.hash.slice(1);
  const previous=tab;
- tab=[...navItems.map(item=>item[0]),'sugestoes','anotacoes','oracoes','santos'].includes(next)?next:'buscar';document.querySelector('#extra-menu')?.removeAttribute('open');
+ const bookRoute=next.match(/^livro-([A-Z0-9]{3})$/);
+ const chapterRoute=next.match(/^capitulo-([A-Z0-9]{3})-([0-9]+)$/);
+ if(bookRoute||chapterRoute) selectedBookId=(bookRoute||chapterRoute)[1];
+ selectedChapterNumber=chapterRoute?Number(chapterRoute[2]):null;
+ tab=bookRoute?'livro':chapterRoute?'capitulo':['livros',...navItems.map(item=>item[0]),'sugestoes','anotacoes','oracoes','santos'].includes(next)?next:'buscar';
+ document.querySelector('#extra-menu')?.removeAttribute('open');
  render();
  if(previous && previous!==tab) {window.scrollTo(0,0);focusHeading();}
 }
@@ -85,8 +90,46 @@ function focusHeading() {main.querySelector('h1')?.focus({preventScroll:true});}
 window.addEventListener('hashchange',route);
 function render() {
  nav.innerHTML=navItems.map(([id,label,symbol])=>{const photo=id==='perfil'&&user&&safePhoto(user.user_metadata?.avatar_url)?'<img class="nav-avatar" src="'+esc(user.user_metadata.avatar_url)+'" alt="" referrerpolicy="no-referrer">':icon(symbol);return '<a href="#'+id+'" '+(id===tab?'aria-current="page"':'')+'>'+photo+label+'</a>';}).join('');
- main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():tab==='perfil'?profileScreen():tab==='sugestoes'?suggestionsScreen():tab==='anotacoes'?annotationsScreen():tab==='oracoes'?'<h1>Orações</h1><p class="lede">Este espaço está sendo preparado.</p>':tab==='santos'?'<h1>Santos</h1><p class="lede">Este espaço está sendo preparado.</p>':profileScreen();
+ const chapterIsReady=tab==='capitulo'&&passage&&passage.bookId===selectedBookId&&passage.chapter===selectedChapterNumber;
+ main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():tab==='perfil'?profileScreen():tab==='sugestoes'?suggestionsScreen():tab==='anotacoes'?annotationsScreen():tab==='livros'?(bookCatalog?booksScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando os livros…</p>'):tab==='livro'?(bookCatalog?bookScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando…</p>'):tab==='capitulo'?(chapterIsReady?reading():'<h1>Carregando capítulo…</h1>'):tab==='oracoes'?'<h1>Orações</h1><p class="lede">Este espaço está sendo preparado.</p>':tab==='santos'?'<h1>Santos</h1><p class="lede">Este espaço está sendo preparado.</p>':profileScreen();
  main.querySelector('h1')?.setAttribute('tabindex','-1');
+ if((tab==='livros'||tab==='livro')&&!bookCatalog&&!catalogLoading&&!catalogError)loadBookCatalog();
+ if(tab==='capitulo'&&!chapterIsReady)loadRequestedChapter();
+}
+function bookBreadcrumb(book=null,chapterNumber=null) {
+ return '<div class="chapter-breadcrumb" role="navigation" aria-label="Navegação bíblica">'+button(icon('home'),'home','home-link','aria-label="Voltar à página inicial" title="Início"')+'<span aria-hidden="true">›</span>'+(book?'<a href="#livros">Livros</a>':'<span aria-current="page">Livros</span>')+(book?'<span aria-hidden="true">›</span>'+(chapterNumber?'<a href="#livro-'+esc(book.id)+'">'+esc(book.name)+'</a><span aria-hidden="true">›</span><span aria-current="page">Capítulo '+chapterNumber+'</span>':'<span aria-current="page">'+esc(book.name)+'</span>'):'')+'</div>';
+}
+function booksScreen() {
+ const oldBooks=bookCatalog.slice(0,46),newBooks=bookCatalog.slice(46);
+ const list=items=>'<div class="book-list">'+items.map(book=>'<a class="book-link" href="#livro-'+esc(book.id)+'"><span>'+esc(book.name)+'</span><small>'+book.chapterCount+' '+(book.chapterCount===1?'capítulo':'capítulos')+'</small></a>').join('')+'</div>';
+ return bookBreadcrumb()+'<h1>Livros da Bíblia</h1><p class="lede">Escolha um livro para ver seus capítulos.</p><section class="book-group"><h2>Antigo Testamento</h2>'+list(oldBooks)+'</section><section class="book-group"><h2>Novo Testamento</h2>'+list(newBooks)+'</section>';
+}
+function bookScreen() {
+ const book=bookCatalog?.find(item=>item.id===selectedBookId);
+ if(!book) return bookBreadcrumb()+'<h1>Livro não encontrado</h1><p class="muted">Escolha um livro no catálogo.</p>';
+ const chapters=Array.from({length:book.chapterCount},(_,i)=>i+1);
+ return bookBreadcrumb(book)+'<h1>'+esc(book.name)+'</h1><p class="lede">Escolha um capítulo.</p><div class="chapter-grid">'+chapters.map(number=>'<a class="chapter-link" href="#capitulo-'+esc(book.id)+'-'+number+'" aria-label="Capítulo '+number+'">'+number+'</a>').join('')+'</div>';
+}
+async function loadBookCatalog() {
+ if(catalogLoading)return;
+ catalogLoading=true;catalogError=false;
+ try {bookCatalog=await listBibleBooks();}
+ catch {catalogError=true;notify('Não foi possível carregar a lista de livros.');}
+ finally {catalogLoading=false;if(tab==='livros'||tab==='livro')render();}
+}
+async function loadRequestedChapter() {
+ const key=selectedBookId+':'+selectedChapterNumber;
+ if(chapterLoadKey===key)return;
+ chapterLoadKey=key;
+ try {
+  const [book,loaded]=await Promise.all([getBibleBook(selectedBookId),getChapter({bookId:selectedBookId,chapter:selectedChapterNumber})]);
+  if(tab!=='capitulo'||selectedBookId!==book?.id||selectedChapterNumber==null)return;
+  if(!book||!loaded?.verses?.length){main.innerHTML='<h1>Capítulo não encontrado</h1><p class="muted">Escolha outro capítulo.</p>';return;}
+  const first=loaded.verses[0].number,last=loaded.verses.at(-1).number;
+  passage={id:'matos:'+book.id+':'+selectedChapterNumber+':'+first+':'+last,book:book.name,bookId:book.id,chapter:selectedChapterNumber,start:first,end:last,text:loaded.verses.map(v=>v.text).join(' '),translation:loaded.translation};
+  chapter=loaded;chapterOnly=true;returnFromChapter='livro';render();
+ }catch {main.innerHTML='<h1>Não foi possível abrir o capítulo</h1><p class="muted">Tente novamente em instantes.</p>';}
+ finally {chapterLoadKey='';}
 }
 function searchScreen() {
  const form='<form id="search" class="searchform"><label class="sr-only" for="query">'+(query?'Refinar ou iniciar outra busca':'Palavras, tema ou referência')+'</label><div class="searchbox">'+icon('search')+'<input id="query" name="query" type="search" maxlength="280" placeholder="Ex.: a verdade vos libertará ou João 3,16" value="'+esc(query)+'" required>'+(query?button('×','clear-search','clear-search','aria-label="Limpar campo de busca" title="Limpar busca"'):'')+'</div><button class="primary wide">Buscar</button></form>';
@@ -105,8 +148,8 @@ async function runSearch(value) {
 }
 function reading() {
  const p=passage;
- return '<div class="chapter-breadcrumb" role="navigation" aria-label="Localização do capítulo">'+button(icon('home'),'home','home-link','aria-label="Voltar à página inicial" title="Início"')+'<span aria-hidden="true">›</span><span>Livros</span><span aria-hidden="true">›</span><span>'+esc(p.book)+'</span><span aria-hidden="true">›</span><span aria-current="page">Capítulo '+p.chapter+'</span></div><h1>'+esc(p.book)+' '+p.chapter+'</h1>'+
- (chapter?'<p class="muted">'+esc(chapter.translation)+'</p><section class="chapter-text">'+chapter.verses.map(v=>'<p'+(v.number>=p.start&&v.number<=p.end?' class="highlight"':'')+'><sup>'+v.number+'</sup> '+esc(v.text)+'</p>').join('')+'</section>':'<p class="muted">O texto da Bíblia Ave-Maria aguarda uma fonte autorizada.</p><div class="highlight"><h2>'+esc(reference(p))+'</h2><small>Resumo editorial · demonstração</small><p>'+esc(p.summary)+'</p></div>')+
+ return bookBreadcrumb({id:p.bookId,name:p.book},p.chapter)+'<h1>'+esc(p.book)+' '+p.chapter+'</h1>'+
+ (chapter?'<p class="muted">'+esc(chapter.translation)+'</p><section class="chapter-text">'+chapter.verses.map(v=>(v.heading?'<h2 class="passage-heading">'+esc(v.heading)+'</h2>':'')+'<p'+(!chapterOnly&&v.number>=p.start&&v.number<=p.end?' class="highlight"':'')+'><sup>'+v.number+'</sup> '+esc(v.text)+'</p>').join('')+'</section>':'<p class="muted">O texto da Bíblia Ave-Maria aguarda uma fonte autorizada.</p><div class="highlight"><h2>'+esc(reference(p))+'</h2><small>Resumo editorial · demonstração</small><p>'+esc(p.summary)+'</p></div>')+
  '<div class="actions">'+button(icon('bookmark')+'Salvar em uma coleção','save','primary','data-id="'+esc(p.id)+'"')+button('Copiar citação','copy','',p.text&&p.translation?'':'disabled')+'</div>';
 }
 function googleButton() {
@@ -193,7 +236,7 @@ function saveDialog(current) {
 }
 async function read(p,from) {
  if(!p) {notify('Esta passagem não está na base atual.');return;}
- returnFromChapter=from;chapter=null;passage=p;rememberSearch(reference(p));navigate('buscar');render();window.scrollTo(0,0);focusHeading();
+ returnFromChapter=from;chapter=null;chapterOnly=false;passage=p;rememberSearch(reference(p));navigate('buscar');render();window.scrollTo(0,0);focusHeading();
  try {const loaded=await getChapter(p);if(passage===p&&loaded){chapter=loaded;render();}}
  catch {notify('Não foi possível carregar o capítulo.');}
 }
@@ -203,7 +246,8 @@ async function act(b) {
  const t=selectedTheme();
  const p=id?await getPassage(id):null;
  switch(action) {
- case 'home': passage=null;chapter=null;query='';results=[];loadingSearch=false;searchError=false;navigate('buscar');render();window.scrollTo(0,0);focusHeading();break;
+ case 'home': passage=null;chapter=null;chapterOnly=false;query='';results=[];loadingSearch=false;searchError=false;navigate('buscar');render();window.scrollTo(0,0);focusHeading();break;
+ case 'reload-books': catalogError=false;loadBookCatalog();break;
  case 'reset': searchVersion++;loadingSearch=false;query='';results=[];render();main.querySelector('input')?.focus();break;
  case 'clear-search': query='';results=[];searchError=false;render();main.querySelector('#query')?.focus();break;
  case 'suggest': if(sheet.open) sheet.close(); await runSearch(b.dataset.value);break;
