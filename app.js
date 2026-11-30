@@ -1,4 +1,4 @@
-import {search,reference,getPassage,getChapter,listBibleBooks,getBibleBook,listBibleChapters} from './bible.js';
+import {search,reference,getPassage,getChapter,listBibleBooks,getBibleBook} from './bible.js';
 import * as account from './account.js';
 const main = document.querySelector('main');
 const sheet = document.querySelector('dialog');
@@ -90,7 +90,7 @@ function focusHeading() {main.querySelector('h1')?.focus({preventScroll:true});}
 window.addEventListener('hashchange',route);
 function render() {
  nav.innerHTML=navItems.map(([id,label,symbol])=>{const photo=id==='perfil'&&user&&safePhoto(user.user_metadata?.avatar_url)?'<img class="nav-avatar" src="'+esc(user.user_metadata.avatar_url)+'" alt="" referrerpolicy="no-referrer">':icon(symbol);return '<a href="#'+id+'" '+(id===tab?'aria-current="page"':'')+'>'+photo+label+'</a>';}).join('');
- const chapterIsReady=tab==='capitulo'&&passage&&passage.bookId===selectedBookId&&passage.chapter===selectedChapterNumber;
+ const chapterIsReady=tab==='capitulo'&&chapterOnly&&passage&&passage.bookId===selectedBookId&&passage.chapter===selectedChapterNumber;
  main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():tab==='perfil'?profileScreen():tab==='sugestoes'?suggestionsScreen():tab==='anotacoes'?annotationsScreen():tab==='livros'?(bookCatalog?booksScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando os livros…</p>'):tab==='livro'?(bookCatalog?bookScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando…</p>'):tab==='capitulo'?(chapterIsReady?reading():'<h1>Carregando capítulo…</h1>'):tab==='oracoes'?'<h1>Orações</h1><p class="lede">Este espaço está sendo preparado.</p>':tab==='santos'?'<h1>Santos</h1><p class="lede">Este espaço está sendo preparado.</p>':profileScreen();
  main.querySelector('h1')?.setAttribute('tabindex','-1');
  if((tab==='livros'||tab==='livro')&&!bookCatalog&&!catalogLoading&&!catalogError)loadBookCatalog();
