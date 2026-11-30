@@ -106,7 +106,7 @@ function route() {
  const chapterRoute=next.match(/^capitulo-([A-Z0-9]{3})-([0-9]+)$/);
  if(bookRoute||chapterRoute) selectedBookId=(bookRoute||chapterRoute)[1];
  selectedChapterNumber=chapterRoute?Number(chapterRoute[2]):null;
- tab=bookRoute?'livro':chapterRoute?'capitulo':['livros',...navItems.map(item=>item[0]),'sugestoes','anotacoes','oracoes','santos'].includes(next)?next:'buscar';
+ tab=bookRoute?'livro':chapterRoute?'capitulo':['livros',...navItems.map(item=>item[0]),'sugestoes','anotacoes','oracoes','santos','passagens'].includes(next)?next:'buscar';
  document.querySelector('#extra-menu')?.removeAttribute('open');
  if(suggestedQuery){passage=null;chapter=null;chapterOnly=false;query='';results=[];searchError=false;loadingSearch=false;}
  render();
@@ -119,7 +119,7 @@ window.addEventListener('hashchange',route);
 function render() {
  nav.innerHTML=navItems.map(([id,label,symbol])=>{const photo=id==='perfil'&&user&&safePhoto(user.user_metadata?.avatar_url)?'<img class="nav-avatar" src="'+esc(user.user_metadata.avatar_url)+'" alt="" referrerpolicy="no-referrer">':icon(symbol);return '<a href="#'+id+'" '+(id===tab?'aria-current="page"':'')+'>'+photo+label+'</a>';}).join('');
  const chapterIsReady=tab==='capitulo'&&chapterOnly&&passage&&passage.bookId===selectedBookId&&passage.chapter===selectedChapterNumber;
- main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():tab==='perfil'?profileScreen():tab==='sugestoes'?suggestionsScreen():tab==='anotacoes'?annotationsScreen():tab==='livros'?(bookCatalog?booksScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando os livros…</p>'):tab==='livro'?(bookCatalog?bookScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando…</p>'):tab==='capitulo'?(chapterIsReady?reading():'<h1>Carregando capítulo…</h1>'):tab==='oracoes'?'<h1>Orações</h1><p class="lede">Este espaço está sendo preparado.</p>':tab==='santos'?'<h1>Santos</h1><p class="lede">Este espaço está sendo preparado.</p>':profileScreen();
+ main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():tab==='perfil'?profileScreen():tab==='sugestoes'?suggestionsScreen():tab==='passagens'?savedPassagesScreen():tab==='anotacoes'?annotationsScreen():tab==='livros'?(bookCatalog?booksScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando os livros…</p>'):tab==='livro'?(bookCatalog?bookScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando…</p>'):tab==='capitulo'?(chapterIsReady?reading():'<h1>Carregando capítulo…</h1>'):tab==='oracoes'?'<h1>Orações</h1><p class="lede">Este espaço está sendo preparado.</p>':tab==='santos'?'<h1>Santos</h1><p class="lede">Este espaço está sendo preparado.</p>':profileScreen();
  main.querySelector('h1')?.setAttribute('tabindex','-1');
  main.querySelectorAll('button[data-action]').forEach(b=>b.addEventListener('click',()=>{if(!b.disabled)act(b).catch(()=>notify('Não foi possível concluir. Tente novamente.'));}));
  if((tab==='livros'||tab==='livro'||(tab==='buscar'&&!query))&&!bookCatalog&&!catalogLoading&&!catalogError)loadBookCatalog();
@@ -225,10 +225,16 @@ function themesScreen() {
  const selected=themes.find(t=>t.id===themeId);
  if(user&&selected) return button('Voltar às coleções','theme-back','link back')+'<h1 style="color:'+collectionColor(selected)+'">'+esc(selected.name)+'</h1><div class="actions">'+button('Alterar cor','color','')+button('Renomear coleção','rename','')+button('Excluir coleção','delete','link')+'</div>'+
  (selected.saved.length?selected.saved.map(p=>'<article class="card"><h2>'+esc(p.reference)+'</h2>'+(passagePreview(p)?'<p class="saved-preview">'+esc(passagePreview(p))+'</p>':'')+(p.note?'<small>Anotação pessoal</small><p class="note">'+esc(p.note)+'</p>':'<p class="muted">Sem anotação.</p>')+'<div class="actions">'+button('Ler capítulo','read','link','data-id="'+esc(p.passage_id)+'"')+button('Editar anotação','note','', 'data-id="'+esc(p.id)+'"')+button('Remover passagem','remove','link','data-id="'+esc(p.id)+'"')+'</div></article>').join(''):empty('Esta coleção ainda não tem passagens.'));
- const savedRows=user?themes.flatMap(theme=>theme.saved.map(p=>({theme,p}))):[];
- const savedSection=user?'<section class="saved-list"><h2>Passagens salvas</h2>'+(savedRows.length?'<ul class="saved-items">'+savedRows.map(({theme,p})=>'<li class="saved-passage"><div class="saved-passage-heading"><h3>'+button(esc(p.reference),'read','passage-reference','data-id="'+esc(p.passage_id)+'" aria-label="Abrir '+esc(p.reference)+'"')+'</h3><span class="collection-label" style="color:'+collectionColor(theme)+'">'+esc(theme.name)+'</span></div>'+(passagePreview(p)?'<p class="saved-preview">'+esc(passagePreview(p))+'</p>':'')+'</li>').join('')+'</ul>':empty('As passagens que você salvar nas coleções aparecerão aqui.'))+'</section>':'';
+ const savedCount=user?themes.reduce((total,theme)=>total+theme.saved.length,0):0;
+ const savedAccess=button(icon('bookmark')+'<span><span class="collection-name">Passagens salvas</span><small>'+(user?savedCount+' '+(savedCount===1?'passagem':'passagens'):'Entre para consultar suas passagens')+'</small></span><span aria-hidden="true" style="flex:0">›</span>','open-saved','folder','aria-label="Abrir passagens salvas"');
  return '<div class="heading"><h1>Minhas Coleções</h1>'+button(icon('plus'),'create','primary','aria-label="Criar coleção"')+'</div>'+
- (!user?'<p class="muted">Entre para criar coleções e guardar suas passagens.</p>'+googleButton():(themes.length?'<div class="collection-list">'+themes.map((t,i)=>button(icon('folder')+'<span><span class="collection-name" style="color:'+collectionColor(t,i)+'">'+esc(t.name)+'</span><small>'+t.saved.length+' '+(t.saved.length===1?'passagem':'passagens')+'</small></span><span aria-hidden="true" style="flex:0">›</span>','theme','folder','data-id="'+esc(t.id)+'"')).join('')+'</div>':'<div class="empty"><p>Crie sua primeira coleção para organizar suas passagens.</p>'+button('Criar coleção','create','primary')+'</div>')+savedSection);
+ (!user?'<p class="muted">Entre para criar coleções e guardar suas passagens.</p>'+googleButton():(themes.length?'<div class="collection-list">'+themes.map((t,i)=>button(icon('folder')+'<span><span class="collection-name" style="color:'+collectionColor(t,i)+'">'+esc(t.name)+'</span><small>'+t.saved.length+' '+(t.saved.length===1?'passagem':'passagens')+'</small></span><span aria-hidden="true" style="flex:0">›</span>','theme','folder','data-id="'+esc(t.id)+'"')).join('')+'</div>':'<div class="empty"><p>Crie sua primeira coleção para organizar suas passagens.</p>'+button('Criar coleção','create','primary')+'</div>'))+
+ '<div class="saved-access">'+savedAccess+'</div>';
+}
+function savedPassagesScreen() {
+ const savedRows=user?themes.flatMap(theme=>theme.saved.map(p=>({theme,p}))):[];
+ const entries=savedRows.map(({theme,p})=>'<article class="card saved-library-card"><div class="saved-library-heading"><h2>'+button(esc(p.reference),'read','passage-reference','data-id="'+esc(p.passage_id)+'" aria-label="Abrir '+esc(p.reference)+'"')+'</h2><span class="collection-label" style="color:'+collectionColor(theme)+'">'+esc(theme.name)+'</span></div>'+(passagePreview(p)?'<p class="saved-preview">'+esc(passagePreview(p))+'</p>':'')+'</article>').join('');
+ return button('Voltar às coleções','saved-back','link back')+'<h1>Passagens salvas</h1>'+(user?(entries||empty('As passagens que você salvar nas coleções aparecerão aqui.')):'<p class="muted">Entre para consultar as passagens salvas nas suas coleções.</p>'+googleButton());
 }
 function dialog(title,body,onSubmit,submit='Salvar') {
  sheet.innerHTML='<form><h2 id="sheet-title">'+esc(title)+'</h2>'+body+'<p class="error" role="alert"></p><div class="actions"><button type="button" data-action="close">Cancelar</button>'+(onSubmit?'<button class="primary" type="submit">'+submit+'</button>':'')+'</div></form>';
@@ -335,6 +341,8 @@ async function act(b) {
  case 'clear-verse-selection': selectedVerses.clear();render();break;
  case 'save-selection': {const passages=selectedVersePassages();if(!passages.length)break;if(!user)pending({type:'save-selection',ids:passages.map(item=>item.id),query});else saveDialog({passages,selected:new Set(),note:''});break;}
  case 'theme': themeId=id;render();focusHeading();break;
+ case 'open-saved': navigate('passagens');break;
+ case 'saved-back': navigate('temas');break;
  case 'theme-back': themeId=null;render();focusHeading();break;
  case 'create': if(user) themeDialog();else pending({type:'create'});break;
  case 'rename': if(t) themeDialog(t);break;
