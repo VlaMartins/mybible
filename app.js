@@ -94,7 +94,9 @@ function navigate(destination) {
  location.hash=destination;
 }
 function route() {
- const next=location.hash.slice(1);
+ const [next,queryString='']=location.hash.slice(1).split('?');
+ const params=new URLSearchParams(queryString);
+ const suggestedQuery=next==='buscar'?params.get('tema'):null;
  const previous=tab;
  const bookRoute=next.match(/^livro-([A-Z0-9]{3})$/);
  const chapterRoute=next.match(/^capitulo-([A-Z0-9]{3})-([0-9]+)$/);
@@ -102,7 +104,9 @@ function route() {
  selectedChapterNumber=chapterRoute?Number(chapterRoute[2]):null;
  tab=bookRoute?'livro':chapterRoute?'capitulo':['livros',...navItems.map(item=>item[0]),'sugestoes','anotacoes','oracoes','santos'].includes(next)?next:'buscar';
  document.querySelector('#extra-menu')?.removeAttribute('open');
+ if(suggestedQuery){passage=null;chapter=null;chapterOnly=false;query='';results=[];searchError=false;loadingSearch=false;}
  render();
+ if(suggestedQuery){runSearch(suggestedQuery);return;}
  if(previous && previous!==tab) {window.scrollTo(0,0);focusHeading();}
 }
 function focusHeading() {main.querySelector('h1')?.focus({preventScroll:true});}
@@ -180,7 +184,7 @@ function profileScreen() {
  return '<h1>Perfil</h1>'+(user?'<section class="empty">'+(safePhoto(user.user_metadata.avatar_url)?'<img alt="" class="avatar" referrerpolicy="no-referrer" src="'+esc(user.user_metadata.avatar_url)+'">':'')+'<h2>'+esc(user.user_metadata.full_name||'Minha conta')+'</h2><p>'+esc(user.email)+'</p><p class="muted">'+(userRole==='admin'?'Administrador do site.':'Seus temas e anotações são privados.')+'</p>'+button('Sair','logout','')+'</section>':'<p class="lede">Entre para guardar seus temas e anotações.</p>'+googleButton());
 }
 function suggestionsScreen() {
- return '<h1>Temas sugeridos</h1><p class="lede suggestion-intro">Escolha um tema para encontrar passagens relacionadas.</p><div class="chips suggestion-list">'+suggestions.map(item=>button(item.label,'suggest','', 'data-value="'+esc(item.value)+'"')).join('')+'</div>';
+ return '<h1>Temas sugeridos</h1><p class="lede suggestion-intro">Escolha um tema para encontrar passagens relacionadas.</p><div class="chips suggestion-list">'+suggestions.map(item=>'<a class="suggestion-link" href="#buscar?tema='+encodeURIComponent(item.value)+'">'+esc(item.label)+'</a>').join('')+'</div>';
 }
 function annotationsScreen() {
  if(!user) return '<h1>Anotações</h1><p class="lede">Entre para acessar suas anotações.</p>'+googleButton();
