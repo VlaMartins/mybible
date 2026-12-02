@@ -66,7 +66,7 @@ const suggestions = [
  {label:'Consolo no sofrimento',value:'consolo sofrimento'}
 ];
 
-let tab, query='', results=[], loadingSearch=false, searchVersion=0, searchError=false, passage=null, chapter=null, chapterOnly=false, selectedVerses=new Set(), selectedBookId=null, selectedChapterNumber=null, chapterCount=0, bookCatalog=null, catalogLoading=false, catalogError=false, chapterLoadKey='', themeId=null, user=null, userRole='user', themes=[], accountError='', authLoading=account.configured;
+let tab, query='', results=[], loadingSearch=false, searchVersion=0, searchError=false, passage=null, chapter=null, chapterOnly=false, selectedVerses=new Set(), selectedBookId=null, selectedChapterNumber=null, chapterCount=0, bookCatalog=null, catalogLoading=false, catalogError=false, chapterLoadKey='', themeId=null, user=null, userRole='user', themes=[], standaloneAnnotations=[], annotationTableReady=true, accountError='', authLoading=account.configured;
 const searchHistoryKey='minha-biblia-passage-history-v2';
 const searchKey=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function loadSearchHistory() {
@@ -122,7 +122,7 @@ function render() {
  main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():tab==='perfil'?profileScreen():tab==='sugestoes'?suggestionsScreen():tab==='passagens'?savedPassagesScreen():tab==='anotacoes'?annotationsScreen():tab==='livros'?(bookCatalog?booksScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando os livros…</p>'):tab==='livro'?(bookCatalog?bookScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando…</p>'):tab==='capitulo'?(chapterIsReady?reading():'<h1>Carregando capítulo…</h1>'):tab==='oracoes'?'<h1>Orações</h1><p class="lede">Este espaço está sendo preparado.</p>':tab==='santos'?'<h1>Santos</h1><p class="lede">Este espaço está sendo preparado.</p>':profileScreen();
  main.querySelector('h1')?.setAttribute('tabindex','-1');
  main.querySelectorAll('button[data-action]').forEach(b=>b.addEventListener('click',()=>{if(!b.disabled)act(b).catch(()=>notify('Não foi possível concluir. Tente novamente.'));}));
- if((tab==='livros'||tab==='livro'||(tab==='buscar'&&!query))&&!bookCatalog&&!catalogLoading&&!catalogError)loadBookCatalog();
+ if((tab==='livros'||tab==='livro'||tab==='anotacoes'||(tab==='buscar'&&!query))&&!bookCatalog&&!catalogLoading&&!catalogError)loadBookCatalog();
  if(tab==='capitulo'&&!chapterIsReady)loadRequestedChapter();
 }
 function bookBreadcrumb(book=null,chapterNumber=null) {
@@ -144,7 +144,7 @@ async function loadBookCatalog() {
  catalogLoading=true;catalogError=false;
  try {bookCatalog=await listBibleBooks();}
  catch {catalogError=true;notify('Não foi possível carregar a lista de livros.');}
- finally {catalogLoading=false;if(tab==='livros'||tab==='livro'||(tab==='buscar'&&!query))render();populateMenuBooks();}
+ finally {catalogLoading=false;if(tab==='livros'||tab==='livro'||tab==='anotacoes'||(tab==='buscar'&&!query))render();populateMenuBooks();}
 }
 
 async function loadRequestedChapter() {
@@ -213,10 +213,41 @@ function suggestionsScreen() {
  ];
  return '<h1>Temas sugeridos</h1><p class="lede suggestion-intro">Escolha um tema para encontrar passagens relacionadas.</p><div class="suggestion-groups">'+groups.map(group=>'<section class="suggestion-group"><h2>'+esc(group.title)+'</h2><div class="suggestion-group-list">'+suggestions.filter(item=>group.values.includes(item.value)).map(item=>'<a class="suggestion-link" href="#buscar?tema='+encodeURIComponent(item.value)+'">'+esc(item.label)+'</a>').join('')+'</div></section>').join('')+'</div>';
 }
+function annotationReference(item) {
+ return item.chapter?item.book_name+' '+item.chapter+(item.verse?', '+item.verse:''):item.book_name;
+}
 function annotationsScreen() {
  if(!user) return '<h1>Anotações</h1><p class="lede">Entre para acessar suas anotações.</p>'+googleButton();
- const items=themes.flatMap(theme=>theme.saved.filter(p=>p.note&&p.note.trim()).map(p=>({theme,p})));
- return '<h1>Anotações</h1>'+(items.length?'<section class="annotation-list">'+items.map(({theme,p})=>'<article class="annotation-item"><div class="saved-passage-heading"><h2>'+button(esc(p.reference),'read','passage-reference','data-id="'+esc(p.passage_id)+'" aria-label="Abrir '+esc(p.reference)+'"')+'</h2><span class="collection-label">'+esc(theme.name)+'</span></div><p class="note">'+esc(p.note)+'</p><div class="actions">'+button('Editar anotação','note','link','data-id="'+esc(p.id)+'"')+'</div></article>').join('')+'</section>':empty('Suas anotações das passagens salvas aparecerão aqui.'));
+ const savedItems=themes.flatMap(theme=>theme.saved.filter(p=>p.note&&p.note.trim()).map(p=>({theme,p})));
+ const freeItems=standaloneAnnotations.map(item=>'<article class="annotation-item free-annotation"><div class="saved-passage-heading"><h2>'+esc(annotationReference(item))+'</h2><span class="collection-label">'+esc(item.chapter?'Anotação bíblica':'Sobre o livro')+'</span></div><p class="note">'+esc(item.content)+'</p><div class="actions">'+button('Editar anotação','edit-annotation','link','data-id="'+esc(item.id)+'"')+'</div></article>').join('');
+ const savedNotes=savedItems.map(({theme,p})=>'<article class="annotation-item"><div class="saved-passage-heading"><h2>'+button(esc(p.reference),'read','passage-reference','data-id="'+esc(p.passage_id)+'" aria-label="Abrir '+esc(p.reference)+'"')+'</h2><span class="collection-label">'+esc(theme.name)+'</span></div><p class="note">'+esc(p.note)+'</p><div class="actions">'+button('Editar anotação','note','link','data-id="'+esc(p.id)+'"')+'</div></article>').join('');
+ const create=button('＋ Nova anotação','create-annotation','primary',annotationTableReady?'':'disabled title="Ative a tabela de anotações no Supabase"');
+ const setupNotice=annotationTableReady?'':'<p class="annotation-setup-notice">Para ativar as anotações independentes, é necessário executar o arquivo <strong>supabase/annotations.sql</strong> no SQL Editor do Supabase.</p>';
+ return '<div class="heading"><h1>Anotações</h1>'+create+'</div>'+setupNotice+
+ (freeItems?'<section class="annotation-section"><h2>Anotações por livro</h2><div class="annotation-list">'+freeItems+'</div></section>':'')+
+ (savedNotes?'<section class="annotation-section"><h2>Anotações das passagens salvas</h2><div class="annotation-list">'+savedNotes+'</div></section>':'')+
+ (freeItems||savedNotes?'':empty('Suas anotações aparecerão aqui. Você pode começar com uma nota sobre um livro inteiro ou registrar capítulo e versículo.'));
+}
+function annotationDialog(existing=null) {
+ if(!bookCatalog){notify('Carregando os livros da Bíblia. Tente novamente em instantes.');loadBookCatalog();return;}
+ const options=bookCatalog.map(book=>'<option value="'+esc(book.id)+'" '+(existing?.book_id===book.id?'selected':'')+'>'+esc(book.name)+'</option>').join('');
+ const body='<div><label for="annotation-book">Livro</label><select id="annotation-book" name="book_id" required><option value="">Selecione um livro</option>'+options+'</select></div><div class="annotation-location-fields"><div><label for="annotation-chapter">Capítulo <small>(opcional)</small></label><input id="annotation-chapter" name="chapter" type="number" min="1" value="'+esc(existing?.chapter??'')+'" placeholder="Ex.: 1"></div><div><label for="annotation-verse">Versículo <small>(opcional)</small></label><input id="annotation-verse" name="verse" type="number" min="1" value="'+esc(existing?.verse??'')+'" placeholder="Ex.: 4"></div></div><div><label for="annotation-content">Anotação</label><textarea id="annotation-content" name="content" maxlength="10000" rows="12" placeholder="Escreva suas observações, curiosidades ou ideias..." required>'+esc(existing?.content??'')+'</textarea></div>';
+ dialog(existing?'Editar anotação':'Nova anotação',body,async data=>{
+  const book=bookCatalog.find(item=>item.id===data.get('book_id'));
+  const chapterText=String(data.get('chapter')||'').trim();
+  const verseText=String(data.get('verse')||'').trim();
+  const chapterNumber=chapterText?Number(chapterText):null;
+  const verseNumber=verseText?Number(verseText):null;
+  const content=String(data.get('content')||'').trim();
+  if(!book) throw formError('Selecione um livro da Bíblia.');
+  if(chapterNumber&&(!Number.isInteger(chapterNumber)||chapterNumber<1||chapterNumber>book.chapterCount)) throw formError('Informe um capítulo válido para '+book.name+'.');
+  if(verseNumber&&(!Number.isInteger(verseNumber)||verseNumber<1)) throw formError('Informe um versículo válido.');
+  if(verseNumber&&!chapterNumber) throw formError('Para informar o versículo, preencha também o capítulo.');
+  if(!content) throw formError('Escreva o texto da anotação.');
+  const row={user_id:user.id,book_id:book.id,book_name:book.name,chapter:chapterNumber,verse:verseNumber,content,updated_at:new Date().toISOString()};
+  if(existing) await account.updateAnnotation(existing.id,row); else await account.createAnnotation(row);
+  await refresh();sheet.close();notify(existing?'Anotação atualizada.':'Anotação criada.');
+ },existing?'Salvar alterações':'Salvar anotação');
 }
 function safePhoto(url) {
  try{return new URL(url).protocol==='https:';}catch{return false;}
@@ -258,7 +289,16 @@ function loadSavedPreviews(snapshot){
  const rows=snapshot.flatMap(theme=>theme.saved);
  Promise.all(rows.map(async saved=>{if(!passagePreviewCache.has(saved.passage_id))passagePreviewCache.set(saved.passage_id,getPassage(saved.passage_id).then(p=>p?.text||'').catch(()=>''));saved.preview=await passagePreviewCache.get(saved.passage_id)})).then(()=>{if(themes===snapshot&&tab==='temas')render()});
 }
-async function refresh() {themes=await account.listThemes();const snapshot=themes;render();loadSavedPreviews(snapshot);}
+async function refresh() {
+ themes=await account.listThemes();
+ try {standaloneAnnotations=await account.listAnnotations();annotationTableReady=true;}
+ catch(error) {
+  const missing=error.code==='42P01'||error.code==='PGRST205'||/annotations.*(does not exist|schema cache)|could not find the table/i.test(error.message||'');
+  if(!missing) throw error;
+  standaloneAnnotations=[];annotationTableReady=false;
+ }
+ const snapshot=themes;render();loadSavedPreviews(snapshot);
+}
 function pending(intent) {
  dialog('Entre para continuar','<p>Entre para guardar suas passagens, temas e anotações.</p>'+googleButton());
  const loginButton=sheet.querySelector('[data-action=login]');
@@ -354,6 +394,8 @@ async function act(b) {
  }
  case 'delete': if(t) dialog('Excluir tema','<p>Excluir <strong>'+esc(t.name)+'</strong> remove sua organização e as anotações deste tema. Sua conta e os registros de outros temas serão preservados.</p>',async()=>{await account.deleteTheme(t.id);themeId=null;await refresh();sheet.close();notify('Tema excluído.');},'Excluir tema');break;
  case 'remove': dialog('Remover passagem','<p>A passagem e a anotação serão removidas deste tema. Outros temas serão preservados.</p>',async()=>{await account.removePassage(id);await refresh();sheet.close();notify('Passagem removida.');},'Remover passagem');break;
+ case 'create-annotation': if(user&&annotationTableReady) annotationDialog();break;
+ case 'edit-annotation': {const item=standaloneAnnotations.find(note=>note.id===id);if(item)annotationDialog(item);break;}
  case 'note': {
   const noteOwner=themes.find(theme=>theme.saved.some(v=>v.id===id));
   const saved=noteOwner?.saved.find(v=>v.id===id);
