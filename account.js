@@ -34,4 +34,7 @@ export const renameTheme = (id,name) => result(client.from('themes').update({nam
 export const deleteTheme = id => result(client.from('themes').delete().eq('id',id));
 export const removePassage = id => result(client.from('saved').delete().eq('id',id));
 export const updateNote = (id,note) => result(client.from('saved').update({note}).eq('id',id));
+export const listAnnotations = () => result(client.from('annotations').select('id,book_id,book_name,chapter,verse,content,created_at,updated_at').order('updated_at',{ascending:false}));
+export const createAnnotation = row => result(client.from('annotations').insert(row).select('id').single());
+export const updateAnnotation = (id,row) => result(client.from('annotations').update(row).eq('id',id));
 export const savePassage = rows => result(client.from('saved').upsert(rows,{onConflict:'theme_id,passage_id',ignoreDuplicates:true}));
