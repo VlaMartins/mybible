@@ -117,3 +117,11 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}.boo
 .saved-library-heading{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .saved-library-heading h2{margin:0}
 .saved-library-card .saved-preview{margin-top:10px}
+
+select{display:block;width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);padding:10px 12px;background:var(--field);color:var(--text);font:inherit}
+.annotation-location-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.annotation-location-fields small{font-weight:400}
+#annotation-content{min-height:260px;line-height:1.5}
+.annotation-section{margin-top:28px}
+.annotation-section>h2{font-size:1.12rem;color:var(--muted);margin-bottom:10px}
+.annotation-setup-notice{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--muted);font-size:.9rem}
