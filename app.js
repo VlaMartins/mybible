@@ -107,6 +107,7 @@ function route() {
  if(bookRoute||chapterRoute) selectedBookId=(bookRoute||chapterRoute)[1];
  selectedChapterNumber=chapterRoute?Number(chapterRoute[2]):null;
  tab=bookRoute?'livro':chapterRoute?'capitulo':['livros',...navItems.map(item=>item[0]),'sugestoes','anotacoes','oracoes','santos','passagens'].includes(next)?next:'buscar';
+ if(next==='temas') themeId=null;
  document.querySelector('#extra-menu')?.removeAttribute('open');
  if(suggestedQuery){passage=null;chapter=null;chapterOnly=false;query='';results=[];searchError=false;loadingSearch=false;}
  render();
@@ -122,16 +123,21 @@ function render() {
  main.innerHTML=tab==='buscar' ? (passage?reading():searchScreen()) : tab==='temas'?themesScreen():tab==='perfil'?profileScreen():tab==='sugestoes'?suggestionsScreen():tab==='passagens'?savedPassagesScreen():tab==='anotacoes'?annotationsScreen():tab==='livros'?(bookCatalog?booksScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando os livros…</p>'):tab==='livro'?(bookCatalog?bookScreen():catalogError?'<h1>Livros</h1><p class="muted">Não foi possível carregar os livros.</p>'+button('Tentar novamente','reload-books','link'):'<h1>Livros</h1><p class="muted">Carregando…</p>'):tab==='capitulo'?(chapterIsReady?reading():'<h1>Carregando capítulo…</h1>'):tab==='oracoes'?'<h1>Orações</h1><p class="lede">Este espaço está sendo preparado.</p>':tab==='santos'?'<h1>Santos</h1><p class="lede">Este espaço está sendo preparado.</p>':profileScreen();
  main.querySelector('h1')?.setAttribute('tabindex','-1');
  main.querySelectorAll('button[data-action]').forEach(b=>b.addEventListener('click',()=>{if(!b.disabled)act(b).catch(()=>notify('Não foi possível concluir. Tente novamente.'));}));
- if((tab==='livros'||tab==='livro'||tab==='anotacoes'||(tab==='buscar'&&!query))&&!bookCatalog&&!catalogLoading&&!catalogError)loadBookCatalog();
+ if((tab==='livros'||tab==='livro'||tab==='capitulo'||tab==='anotacoes'||(tab==='buscar'&&!query))&&!bookCatalog&&!catalogLoading&&!catalogError)loadBookCatalog();
  if(tab==='capitulo'&&!chapterIsReady)loadRequestedChapter();
 }
 function bookBreadcrumb(book=null,chapterNumber=null) {
- return '<div class="chapter-breadcrumb" role="navigation" aria-label="Navegação bíblica">'+button(icon('home'),'home','home-link','aria-label="Voltar à página inicial" title="Início"')+'<span aria-hidden="true">›</span>'+(book?'<a href="#livros">Livros</a>':'<span aria-current="page">Livros</span>')+(book?'<span aria-hidden="true">›</span>'+(chapterNumber?'<a href="#livro-'+esc(book.id)+'">'+esc(book.name)+'</a><span aria-hidden="true">›</span><span aria-current="page">Capítulo '+chapterNumber+'</span>':'<span aria-current="page">'+esc(book.name)+'</span>'):'')+'</div>';
+ const index=book&&bookCatalog?bookCatalog.findIndex(item=>item.id===book.id):-1;
+ const testament=index>=0?index<46?'Antigo Testamento':'Novo Testamento':'';
+ const testamentKey=index>=0?(index<46?'antigo':'novo'):'';
+ const testamentMenu=book&&testament?'<details class="breadcrumb-testaments"><summary>'+testament+'</summary><div class="breadcrumb-testament-options"><a href="#livros?testamento=antigo">Antigo Testamento</a><a href="#livros?testamento=novo">Novo Testamento</a></div></details>':'';
+ return '<div class="chapter-breadcrumb" role="navigation" aria-label="Navegação bíblica">'+button(icon('home'),'home','home-link','aria-label="Voltar à página inicial" title="Início"')+'<span aria-hidden="true">›</span>'+(book?'<a href="#livros">Livros</a>':'<span aria-current="page">Livros</span>')+(book?'<span aria-hidden="true">›</span>'+testamentMenu+'<span aria-hidden="true">›</span>'+(chapterNumber?'<a href="#livro-'+esc(book.id)+'">'+esc(book.name)+'</a><span aria-hidden="true">›</span><span aria-current="page">Capítulo '+chapterNumber+'</span>':'<span aria-current="page">'+esc(book.name)+'</span>'):'')+'</div>';
 }
 function booksScreen() {
  const oldBooks=bookCatalog.slice(0,46),newBooks=bookCatalog.slice(46);
+ const testament=new URLSearchParams(location.hash.slice(1).split('?')[1]||'').get('testamento');
  const list=items=>'<div class="book-grid">'+items.map(book=>'<a class="book-link" data-book-name="'+esc(searchKey(book.name))+'" href="#livro-'+esc(book.id)+'">'+esc(book.name)+'</a>').join('')+'</div>';
- return bookBreadcrumb()+'<h1>Livros da Bíblia</h1><p class="lede">Busque pelo nome ou escolha um testamento.</p><label class="sr-only" for="book-filter">Buscar livro da Bíblia</label><input id="book-filter" type="search" placeholder="Ex.: João, Gênesis, Salmos" autocomplete="off"><div class="testament-groups"><details class="book-testament"><summary>Antigo Testamento <small>46 livros</small></summary>'+list(oldBooks)+'</details><details class="book-testament"><summary>Novo Testamento <small>27 livros</small></summary>'+list(newBooks)+'</details><p class="book-no-results" hidden>Nenhum livro encontrado com esse nome.</p></div>';
+ return bookBreadcrumb()+'<h1>Livros da Bíblia</h1><p class="lede">Busque pelo nome ou escolha um testamento.</p><label class="sr-only" for="book-filter">Buscar livro da Bíblia</label><input id="book-filter" type="search" placeholder="Ex.: João, Gênesis, Salmos" autocomplete="off"><div class="testament-groups"><details class="book-testament" '+(testament==='antigo'?'open':'')+'><summary>Antigo Testamento <small>46 livros</small></summary>'+list(oldBooks)+'</details><details class="book-testament" '+(testament==='novo'?'open':'')+'><summary>Novo Testamento <small>27 livros</small></summary>'+list(newBooks)+'</details><p class="book-no-results" hidden>Nenhum livro encontrado com esse nome.</p></div>';
 }
 function bookScreen() {
  const book=bookCatalog?.find(item=>item.id===selectedBookId);
@@ -144,7 +150,7 @@ async function loadBookCatalog() {
  catalogLoading=true;catalogError=false;
  try {bookCatalog=await listBibleBooks();}
  catch {catalogError=true;notify('Não foi possível carregar a lista de livros.');}
- finally {catalogLoading=false;if(tab==='livros'||tab==='livro'||tab==='anotacoes'||(tab==='buscar'&&!query))render();populateMenuBooks();}
+ finally {catalogLoading=false;if(tab==='livros'||tab==='livro'||tab==='capitulo'||tab==='anotacoes'||(tab==='buscar'&&!query))render();populateMenuBooks();}
 }
 
 async function loadRequestedChapter() {
@@ -254,7 +260,7 @@ function safePhoto(url) {
 }
 function themesScreen() {
  const selected=themes.find(t=>t.id===themeId);
- if(user&&selected) return button('Voltar às coleções','theme-back','link back')+'<h1 style="color:'+collectionColor(selected)+'">'+esc(selected.name)+'</h1><div class="actions">'+button('Alterar cor','color','')+button('Renomear coleção','rename','')+button('Excluir coleção','delete','link')+'</div>'+
+ if(user&&selected) return button('Voltar às coleções','theme-back','collection-back')+'<h1 style="color:'+collectionColor(selected)+'">'+esc(selected.name)+'</h1><div class="actions">'+button('Alterar cor','color','')+button('Renomear coleção','rename','')+button('Excluir coleção','delete','link')+'</div>'+
  (selected.saved.length?selected.saved.map(p=>'<article class="card"><h2>'+esc(p.reference)+'</h2>'+(passagePreview(p)?'<p class="saved-preview">'+esc(passagePreview(p))+'</p>':'')+(p.note?'<small>Anotação pessoal</small><p class="note">'+esc(p.note)+'</p>':'<p class="muted">Sem anotação.</p>')+'<div class="actions">'+button('Ler capítulo','read','link','data-id="'+esc(p.passage_id)+'"')+button('Editar anotação','note','', 'data-id="'+esc(p.id)+'"')+button('Remover passagem','remove','link','data-id="'+esc(p.id)+'"')+'</div></article>').join(''):empty('Esta coleção ainda não tem passagens.'));
  const savedCount=user?themes.reduce((total,theme)=>total+theme.saved.length,0):0;
  const savedAccess=button(icon('bookmark')+'<span><span class="collection-name">Passagens salvas</span><small>'+(user?savedCount+' '+(savedCount===1?'passagem':'passagens'):'Entre para consultar suas passagens')+'</small></span><span aria-hidden="true" style="flex:0">›</span>','open-saved','folder','aria-label="Abrir passagens salvas"');
@@ -440,6 +446,8 @@ main.addEventListener('touchend',event=>{
  moveChapter(dx<0?1:-1);
 },{passive:true});
 document.addEventListener('click',event=>{
+ const collectionsLink=event.target.closest('nav a[href="#temas"]');
+ if(collectionsLink){themeId=null;if(location.hash==='#temas'){event.preventDefault();render();window.scrollTo(0,0);focusHeading();return;}}
  const searchLink=event.target.closest('nav a[href="#buscar"]');
  if(searchLink){
   event.preventDefault();
